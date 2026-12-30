@@ -1,0 +1,152 @@
+name: Build Anima League
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      localexile_ref:
+        description: 'LocalExile git ref (branch or tag)'
+        required: false
+        default: 'main'
+        type: string
+      lece_ref:
+        description: 'LocalExile-ClientExtender git ref (branch or tag)'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout AnimaLeague
+        uses: actions/checkout@v4
+        with:
+          path: AnimaLeague
+
+      - name: Checkout LocalExile
+        uses: actions/checkout@v4
+        with:
+          repository: LocalExile/LocalExile
+          ref: ${{ inputs.localexile_ref || vars.LOCALEXILE_REF || 'main' }}
+          path: LocalExile
+          fetch-depth: 1
+
+      - name: Checkout LocalExile-ClientExtender
+        uses: actions/checkout@v4
+        with:
+          repository: LocalExile/LocalExile-ClientExtender
+          ref: ${{ inputs.lece_ref || vars.LECE_REF || 'main' }}
+          path: LocalExile-ClientExtender
+          fetch-depth: 1
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build server & client halves
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build-raw
+
+          dotnet build AnimaLeague/Server/AnimaLeague.csproj \
+            -c Release \
+            -p:LocalExileRoot="$PWD/LocalExile" \
+            -p:ModReleaseOutput="$PWD/build-raw/" \
+            -p:Precompile=false \
+            --nologo -v:minimal
+
+          dotnet build AnimaLeague/Client/AnimaLeague.Client.csproj \
+            -c Release \
+            -p:LeceSdkDir="$PWD/LocalExile-ClientExtender/src/LocalExile.Client.Sdk" \
+            -p:ModReleaseOutput="$PWD/build-raw/" \
+            --nologo -v:minimal
+
+      - name: Stage clean mod install folder
+        id: stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          id="$(jq -r '.id' AnimaLeague/mod.json)"
+          version="$(jq -r '.version' AnimaLeague/mod.json)"
+          stage="dist/$id"
+          rm -rf dist
+          mkdir -p "$stage"
+
+          # Copy only mod files (never ship Gateway/GameServer/LECE/module assemblies or .pdb files).
+          cp "build-raw/$id.dll" "$stage/"
+          cp "build-raw/$id.Client.dll" "$stage/"
+          cp "build-raw/mod.json" "$stage/"
+          cp "build-raw/settings.json" "$stage/"
+          cp -r "build-raw/Leagues" "$stage/"
+          cp -r "build-raw/sql" "$stage/"
+          cp -r "build-raw/client-assets" "$stage/"
+
+          # Guardrail: ensure no excluded server/debug files slipped in.
+          if find "$stage" -type f \( -name '*.pdb' -o -name 'GameServer.*' -o -name 'LocalExile.Client.*' -o -name 'game.dll' \) | grep -q .; then
+            echo "ERROR: Forbidden server or debug assembly found in $stage" >&2
+            find "$stage" -type f | sort >&2
+            exit 1
+          fi
+
+          # Zip with forward-slash paths and files at archive root (extracts into Mods/Binaries/animaleague/).
+          zip_name="$id-$version.zip"
+          (cd "$stage" && zip -r "../../dist/$zip_name" .)
+
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "stage=$stage" >> "$GITHUB_OUTPUT"
+          echo "zip=dist/$zip_name" >> "$GITHUB_OUTPUT"
+
+          echo "=== Staged $stage ==="
+          find "$stage" -type f | sort
+
+      - name: Validate staged package with LECE nativemods CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run \
+            --project LocalExile-ClientExtender/src/LocalExile.Client.Cli/LocalExile.Client.Cli.csproj \
+            -c Release \
+            -- validate "${{ steps.stage.outputs.stage }}"
+
+      - name: Upload ready-to-install mod artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.stage.outputs.id }}-${{ steps.stage.outputs.version }}
+          path: ${{ steps.stage.outputs.stage }}
+          if-no-files-found: error
+
+      - name: Create draft release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id="${{ steps.stage.outputs.id }}"
+          version="${{ steps.stage.outputs.version }}"
+          zip="${{ steps.stage.outputs.zip }}"
+          le_sha="$(git -C LocalExile rev-parse --short HEAD)"
+          lece_sha="$(git -C LocalExile-ClientExtender rev-parse --short HEAD)"
+          cat > release-notes.md <<EOF
+          Anima League \`$version\` — extract \`$id-$version.zip\` into \`Mods/Binaries/$id/\` of your LocalExile installation, run the LECE \`.datpatch\` merge for PoE \`3.29.3c\`, and restart the Gateway.
+
+          Built against:
+          - LocalExile: \`$le_sha\`
+          - LocalExile-ClientExtender: \`$lece_sha\`
+          EOF
+          gh release create "${{ github.ref_name }}" "$zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --title "Anima League $version" \
+            --notes-file release-notes.md
