@@ -27,12 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout AnimaLeague
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: AnimaLeague
 
       - name: Checkout LocalExile
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: LocalExile/LocalExile
           ref: ${{ inputs.localexile_ref || vars.LOCALEXILE_REF || 'main' }}
@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 1
 
       - name: Checkout LocalExile-ClientExtender
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: LocalExile/LocalExile-ClientExtender
           ref: ${{ inputs.lece_ref || vars.LECE_REF || 'main' }}
@@ -48,7 +48,7 @@ jobs:
           fetch-depth: 1
 
       - name: Setup .NET 10 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -78,6 +78,12 @@ jobs:
           set -euo pipefail
           id="$(jq -r '.id' AnimaLeague/mod.json)"
           version="$(jq -r '.version' AnimaLeague/mod.json)"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            build_version="$version"
+          else
+            short_sha="${GITHUB_SHA::7}"
+            build_version="${version}-b${GITHUB_RUN_NUMBER}-${short_sha}"
+          fi
           stage="dist/$id"
           rm -rf dist
           mkdir -p "$stage"
@@ -99,15 +105,16 @@ jobs:
           fi
 
           # Zip with forward-slash paths and files at archive root (extracts into Mods/Binaries/animaleague/).
-          zip_name="$id-$version.zip"
+          zip_name="$id-$build_version.zip"
           (cd "$stage" && zip -r "../../dist/$zip_name" .)
 
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build_version=$build_version" >> "$GITHUB_OUTPUT"
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           echo "zip=dist/$zip_name" >> "$GITHUB_OUTPUT"
 
-          echo "=== Staged $stage ==="
+          echo "=== Staged $stage (artifact: $id-$build_version) ==="
           find "$stage" -type f | sort
 
       - name: Validate staged package with LECE nativemods CLI
@@ -121,9 +128,9 @@ jobs:
             -- validate "${{ steps.stage.outputs.stage }}"
 
       - name: Upload ready-to-install mod artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.stage.outputs.id }}-${{ steps.stage.outputs.version }}
+          name: ${{ steps.stage.outputs.id }}-${{ steps.stage.outputs.build_version }}
           path: ${{ steps.stage.outputs.stage }}
           if-no-files-found: error
 
