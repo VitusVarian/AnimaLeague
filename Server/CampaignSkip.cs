@@ -7,7 +7,7 @@ using GameServer.Core.Protocol.Instance;
 /// - Awards 88 passive skill points (all campaign books completed at Lv 65) and 8 ascendancy points (Uber Lab)
 /// - Unlocks all campaign waypoints + Karui Shores, all Pantheon gods &amp; soul upgrades, and all Crafting Bench recipes
 /// - Equips max-rolled Goldrim, Tabula Rasa, Seven-League Step, and 2x Le Heup of All
-/// - Places 2x of every Tier 1 map and starter currency scrolls in inventory
+/// - Places 4x Tier 1 maps (3.29 MapKeyTier1) and starter currency scrolls in inventory
 /// </summary>
 public static class CampaignSkip
 {
@@ -26,11 +26,12 @@ public static class CampaignSkip
         // Bandit choice (Eramir +1 passive point)
         "a2q7-RewardEramir",
         "a2q7-Finished",
-        // Lab completion markers
-        "LabyrinthNormal",
-        "LabyrinthCruel",
-        "LabyrinthMerciless",
-        "LabyrinthEternal",
+        // Lab completion markers (verified from IzaroFights.cs / QuestStaticRewards rows 34-37)
+        "LabyrinthKilledIzaro",
+        "LabyrinthComplete1",
+        "LabyrinthComplete2",
+        "LabyrinthComplete3",
+        "LabyrinthCompleteMaps",
     ];
 
     static readonly (string Id, int Amount)[] StarterCurrencies =
@@ -97,10 +98,12 @@ public static class CampaignSkip
                 if (!string.IsNullOrEmpty(soul.UpgradeFlag))
                     questFlags.Add(soul.UpgradeFlag);
 
-            // Include all campaign Book of Skill / refund quest flags from QuestStaticRewards.
+            // Include ONLY standard campaign Book of Skill / refund quest flags (a1q*..a10q*).
+            // Excluding Descent2Reward*, EndlessDelvePassiveRewards*, and EndlessHeistPassiveRewards*
+            // prevents +56 extra passive points (144 vs 88) and 3x stacked Kitava afflictions (-180% vs -60%).
             if (QuestStaticRewards.Default is { } staticRewards)
                 foreach (var reward in staticRewards.Rewards)
-                    if (!string.IsNullOrEmpty(reward.Flag))
+                    if (IsStandardCampaignRewardFlag(reward.Flag))
                         questFlags.Add(reward.Flag);
 
             await world.SetQuestFlagsAsync(questFlags, on: true);
@@ -138,6 +141,14 @@ public static class CampaignSkip
         {
             mod.Log($"[anima] campaign skip failed for {player.Character.Name}: {ex}");
         }
+    }
+
+    static bool IsStandardCampaignRewardFlag(string? flag)
+    {
+        if (string.IsNullOrEmpty(flag) || flag.Length < 5 || flag[0] != 'a' || !char.IsDigit(flag[1]))
+            return false;
+        return flag.EndsWith("-UsedRewardBook", StringComparison.OrdinalIgnoreCase)
+            || flag.Equals("a2q7-QuestRewardTaken", StringComparison.OrdinalIgnoreCase);
     }
 
     static async Task GrantStarterItemsAsync(Player player, IModContext mod)
@@ -182,34 +193,23 @@ public static class CampaignSkip
             await PutGridAsync(player, inv, stack, cursor++, currencyId);
         }
 
-        foreach (var mapBase in FindTier1Maps(items))
+        const string Tier1MapKeyId = "Metadata/Items/Maps/MapKeyTier1";
+        if (items.ById(Tier1MapKeyId) is { } tier1Key)
         {
-            for (int copy = 0; copy < 2 && cursor < 60; copy++)
+            for (int copy = 0; copy < 4 && cursor < 60; copy++)
             {
-                var mapItem = ItemCatalog.Create(mapBase) with
+                var mapItem = ItemCatalog.Create(tier1Key) with
                 {
                     ItemLevel = 68,
                     Identified = true,
                 };
-                await PutGridAsync(player, inv, mapItem, cursor++, mapBase.Id);
+                await PutGridAsync(player, inv, mapItem, cursor++, Tier1MapKeyId);
             }
         }
-    }
-
-    static IEnumerable<ItemCatalog.BaseType> FindTier1Maps(ItemCatalog catalog)
-    {
-        var t1Rows = new HashSet<int>();
-        if (GameServer.Core.ClientTables.TableOrNull("Maps") is { } mapsTable)
+        else
         {
-            foreach (var row in mapsTable)
-            {
-                if (row.IntOrNull("Tier") == 1 && row.IntOrNull("BaseItemTypesKey") is { } baseRow)
-                    t1Rows.Add(baseRow);
-            }
+            mod.Log($"[anima] starter map base not found: {Tier1MapKeyId}");
         }
-        return catalog.All
-            .Where(t => t.Class == "Map" && t1Rows.Contains(t.Row))
-            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
     }
 
     static async Task PutGridAsync(Player player, PlayerInventories inv, Item item, int slotIndex, string label)

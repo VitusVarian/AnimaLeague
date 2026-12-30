@@ -31,6 +31,7 @@
   <ItemGroup>
     <None Include="$(ModRootDir)mod.json" Link="mod.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(ModRootDir)settings.json" Link="settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(ModRootDir)icon.png" Link="icon.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(ModRootDir)Leagues\**" Exclude="$(ModRootDir)Leagues\*\Binaries\**" Link="Leagues\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(ModRootDir)sql\**" Link="sql\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(ModRootDir)client-assets\**" Link="client-assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

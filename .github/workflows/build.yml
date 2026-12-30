@@ -93,6 +93,7 @@ jobs:
           cp "build-raw/$id.Client.dll" "$stage/"
           cp "build-raw/mod.json" "$stage/"
           cp "build-raw/settings.json" "$stage/"
+          cp "build-raw/icon.png" "$stage/"
           cp -r "build-raw/Leagues" "$stage/"
           cp -r "build-raw/sql" "$stage/"
           cp -r "build-raw/client-assets" "$stage/"

@@ -33,6 +33,11 @@ public sealed class AnimaLeague : League
     sealed record Paid(PlayerInventories.Payment? Inventory, AccountStash.Payment? Stash);
     sealed record CraftOutcome(uint RemovedId, InventoryItem Changed, List<Paid> Payments);
 
+    public override LeagueRules? Rules => new()
+    {
+        AscendancyChoiceInHideout = true,
+    };
+
     Dictionary<ushort, AnimaHarvestRow>? _animaCrafts;
 
     public override void Load(IModuleContext league)

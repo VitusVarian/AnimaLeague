@@ -18,7 +18,7 @@ New characters spawn at **Level 65** in **Karui Shores** (`2_11_endgame_town`) w
 - **88 passive skill points**, **20 refund points**, and **8 ascendancy points** (Uber Lab completed)
 - All campaign waypoints + Karui Shores, all **Pantheons & soul upgrades**, and all **Crafting Bench recipes** unlocked
 - Max-rolled equipped starter gear: **Goldrim**, **Tabula Rasa** (6W linked), **Seven-League Step**, **2× Le Heup of All**
-- Starter inventory: **2× of every Tier 1 map**, plus **10×** Orb of Alchemy, Orb of Chance, Orb of Transmutation, Scroll of Wisdom, and Portal Scroll
+- Starter inventory: **4× Tier 1 maps** (`MapKeyTier1`, 3.29 map set), plus **10×** Orb of Alchemy, Orb of Chance, Orb of Transmutation, Scroll of Wisdom, and Portal Scroll
 
 ### Crafting & Economy
 - **Classic 3.13 Harvest + Lifeforce:** Augment / Remove / Remove-non-Add / Reforge Keep Prefixes & Suffixes / More Likely / Fracture (1/3 & 1/5) / Synthesise / Lucky Prefix & Suffix Divine values inside the native Horticrafting Station (works on influenced items, uses Lifeforce + Sacred Lifeforce + Crystallised Rancour).
