@@ -33,6 +33,10 @@ public static class CampaignSkip
         "a2q7-RewardEramir",
         "a2q7-Finished",
         "a2q7-QuestRewardTaken",
+        // Act 2 Vaal Oversoul completion (clears Act 2 darkness / black tendrils overlay)
+        "a2q8-PlacedApex",
+        "a2q8-KilledShadowMonster",
+        "FinishedVaalOversoulQuest",
         // Lab completion markers (verified from IzaroFights.cs / QuestStaticRewards rows 34-37)
         "LabyrinthKilledIzaro",
         "LabyrinthComplete1",

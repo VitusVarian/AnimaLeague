@@ -39,11 +39,29 @@ public sealed class AnimaLeague : League
     };
 
     Dictionary<ushort, AnimaHarvestRow>? _animaCrafts;
+    int? _luminaryRow;
 
     public override void Load(IModuleContext league)
     {
         _animaCrafts = LoadAnimaHarvestRows();
-        league.Log($"[anima-league] LeagueRank 0 loaded ({_animaCrafts.Count} anima_* HarvestCraftOptions rows indexed)");
+        _luminaryRow = FindAscendancyRow("Luminary");
+        league.Log($"[anima-league] LeagueRank 0 loaded ({_animaCrafts.Count} anima_* HarvestCraftOptions rows indexed, Luminary row={_luminaryRow?.ToString() ?? "not found"})");
+
+        GameEvents.Packet(InstanceWaypoints.AscendancyChosenId).Add(league.Manifest.Id, async (player, bytes) =>
+        {
+            if (bytes.Length < InstanceWaypoints.AscendancyChosenLength)
+                return false;
+            int? luminaryRow = _luminaryRow ??= FindAscendancyRow("Luminary");
+            if (luminaryRow is int row && bytes[2] == row)
+            {
+                await Program.Send(player,
+                    InstanceChat.ChatLine("[Anima] Luminary is disabled in Anima League because Mercenaries are disabled."),
+                    "Anima block Luminary ascendancy");
+                league.Log($"[anima-league] blocked Luminary (row {row}) selection for {player.Character.Name}");
+                return true;
+            }
+            return false;
+        });
 
         GameEvents.Packet(InstanceHarvest.CraftId).Add(league.Manifest.Id, async (player, bytes) =>
         {
@@ -61,6 +79,18 @@ public sealed class AnimaLeague : League
             await HandleAnimaCraftAsync(league, player, row);
             return true;
         });
+    }
+
+    static int? FindAscendancyRow(string ascendancyId)
+    {
+        var table = ClientTables.TableOrNull("Ascendancy");
+        if (table is null) return null;
+        for (int i = 0; i < table.Count; i++)
+        {
+            if (table.Row(i) is { } row && string.Equals(row.Text("Id"), ascendancyId, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return null;
     }
 
     static Dictionary<ushort, AnimaHarvestRow> LoadAnimaHarvestRows()

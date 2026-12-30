@@ -3,7 +3,7 @@ using GameServer.Core.Protocol.Instance;
 
 /// <summary>
 /// Cadiro Perandus Tattoo Vendor placed in BOTH Karui Shores (via <see cref="GameEvents.ExtraTownNpcs"/>)
-/// and the player's Hideout by default (via <see cref="GameEvents.HideoutReady"/>).
+/// and the player's Hideout by default (via <see cref="GameEvents.ClientReady"/>).
 /// <para>
 /// Opens the NATIVE PoE Buy Window via <c>S→C 0x00c0</c> (<see cref="NpcShops.Tab"/>, manager 1) +
 /// <c>S→C 0x008c</c>, so purchases flow directly through <c>VendorsFeature</c>'s native <c>C→S 0x0088</c>
@@ -51,6 +51,7 @@ public static class CadiroVendor
         "Honoured Tattoo of the Pa",
         "Honoured Tattoo of the Berserker",
         "Honoured Tattoo of the Flood",
+        "Journey Tattoo",
         "Additional Projectile",
         "Skill Gem Level",
     ];
@@ -80,8 +81,12 @@ public static class CadiroVendor
         });
 
         // Spawn Cadiro as a real clickable NPC in every player hideout by default.
-        GameEvents.HideoutReady.Add(owner, async player =>
+        // ClientReady (unlike HideoutReady) also runs on SameInstanceReload (e.g. after /ascend)
+        // and when re-entering an already-generated hideout instance, matching SpawnTownNpcs.
+        GameEvents.ClientReady.Add(owner, async player =>
         {
+            if (HideoutCatalog.ByArea(player.Layout.Hash) is null)
+                return;
             lock (player.Npcs)
                 if (player.Npcs.Values.Any(n => string.Equals(n.Npc.Id, CadiroNpcPath, StringComparison.OrdinalIgnoreCase)))
                     return;
