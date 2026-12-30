@@ -15,7 +15,7 @@
       "default": 0.834,
       "min": 0,
       "max": 5,
-      "step": 0.01,
+      "step": 0.001,
       "label": "Currency IIR log coefficient",
       "description": "Controls picks = 1 + k * ln(1 + IIR / 100). At k = 0.834, 1000% IIR gives ~3.0x Divine Orb chance."
     },
@@ -84,7 +84,7 @@
       "step": 0.1,
       "format": "multiplier",
       "label": "Reflecting Mist maximum multiplier",
-      "description": "Upper bound for Reflecting Mist modifier modifier magnitude scaling (stock 3.29 is ~2.1x)."
+      "description": "Upper bound for Reflecting Mist modifier magnitude scaling (stock 3.29 is ~2.1x)."
     },
     "uberElderLegacyShapersTouchChancePct": {
       "type": "number",

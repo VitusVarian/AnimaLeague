@@ -23,9 +23,16 @@ public static class CampaignSkip
         "a10q3-CompletedBoss",
         "a10q3-KitavaDead",
         Quests.EndGameAvailable,
-        // Bandit choice (Eramir +1 passive point)
+        "SinOnKitavaDead",
+        "A10LillySailedAway",
+        // Bandit choice (Eramir +1 passive point — all three bandit lords killed)
+        "a2b-KilledDexBandit",
+        "a2b-KilledIntBandit",
+        "a2b-KilledStrBandit",
+        "a2b-DeliveredAmulets",
         "a2q7-RewardEramir",
         "a2q7-Finished",
+        "a2q7-QuestRewardTaken",
         // Lab completion markers (verified from IzaroFights.cs / QuestStaticRewards rows 34-37)
         "LabyrinthKilledIzaro",
         "LabyrinthComplete1",
@@ -33,6 +40,17 @@ public static class CampaignSkip
         "LabyrinthComplete3",
         "LabyrinthCompleteMaps",
     ];
+
+    static readonly HashSet<string> BlockedCampaignFlags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Never grant competing bandit ally rewards (Kraityn +8% MS, Alira +15% all res, Oak +40 life).
+        "a2q1-QuestRewardTaken",
+        "a2q2-QuestRewardTaken",
+        "a2q3-QuestRewardTaken",
+        "a2b-DexAlly",
+        "a2b-IntAlly",
+        "a2b-StrAlly",
+    };
 
     static readonly (string Id, int Amount)[] StarterCurrencies =
     [
@@ -65,6 +83,38 @@ public static class CampaignSkip
         GameEvents.PlayerEntered.Add(owner, async player =>
         {
             await EnsureCampaignSkippedAsync(player, mod);
+        });
+
+        // Remind unascended characters once when entering hideout that /ascend opens the native selector.
+        GameEvents.HideoutReady.Add(owner, async player =>
+        {
+            var progress = player.Character.MainAscendancy;
+            if (progress is { Selection: null, EarnedPoints: > 0 })
+                await PlayerOf(player).Tell($"[Anima] You have {progress.EarnedPoints} Ascendancy point(s) ready — use /ascend here in your hideout to choose your Ascendancy class.");
+        });
+
+        // Open the native Ascendancy Class Selector (S->C 0x007b kind 0x0a) in the hideout.
+        // Progression.cs accepts C->S 0x0039 in a hideout when LeagueRules.AscendancyChoiceInHideout is true.
+        GameEvents.Command(owner, "ascend", "/ascend — open the Ascendancy class selector in your hideout (first choice only)", async (conn, _) =>
+        {
+            var p = PlayerOf(conn);
+            if (HideoutCatalog.ByArea(conn.Layout.Hash) is null)
+            {
+                await p.Tell("[Anima] Go to your hideout first, then run /ascend to choose your Ascendancy class.");
+                return;
+            }
+            var progress = conn.Character.MainAscendancy;
+            if (progress.Selection is { } current)
+            {
+                await p.Tell($"[Anima] You have already chosen {current.Id}. To change Ascendancy class, use the Altar of Ascendancy in the Labyrinth.");
+                return;
+            }
+            if (progress.EarnedPoints <= 0)
+            {
+                await p.Tell("[Anima] You have no earned Ascendancy points yet.");
+                return;
+            }
+            await Send(conn, InstanceWaypoints.OpenUi(InstanceWaypoints.AscendancySelectUi), "0x007b Anima /ascend class selector");
         });
     }
 
@@ -101,10 +151,20 @@ public static class CampaignSkip
             // Include ONLY standard campaign Book of Skill / refund quest flags (a1q*..a10q*).
             // Excluding Descent2Reward*, EndlessDelvePassiveRewards*, and EndlessHeistPassiveRewards*
             // prevents +56 extra passive points (144 vs 88) and 3x stacked Kitava afflictions (-180% vs -60%).
+            var blockedRewardFlags = new HashSet<string>(BlockedCampaignFlags, StringComparer.OrdinalIgnoreCase);
             if (QuestStaticRewards.Default is { } staticRewards)
                 foreach (var reward in staticRewards.Rewards)
+                {
                     if (IsStandardCampaignRewardFlag(reward.Flag))
                         questFlags.Add(reward.Flag);
+                    else if (!questFlags.Contains(reward.Flag))
+                        blockedRewardFlags.Add(reward.Flag);
+                }
+
+            // Mark every standard Act 1-10 quest (plus Epilogue transition/reward steps A11q0/a10q3a11)
+            // complete using its QuestStates Order 0 row so the World panel shows all quests finished
+            // with no lingering "Talk to X for a reward" prompts or orange quest markers.
+            AddCampaignCompletionFlags(questFlags, blockedRewardFlags);
 
             await world.SetQuestFlagsAsync(questFlags, on: true);
 
@@ -131,7 +191,7 @@ public static class CampaignSkip
             if (world.RefundPoints < 20)
                 await world.SetRefundPointsAsync(20);
 
-            // 8. Equip max-rolled starter uniques + grant starter currencies & 2x each T1 map.
+            // 8. Equip max-rolled starter uniques + grant starter currencies & 4x T1 maps.
             await GrantStarterItemsAsync(player, mod);
 
             await world.RefreshStats();
@@ -149,6 +209,62 @@ public static class CampaignSkip
             return false;
         return flag.EndsWith("-UsedRewardBook", StringComparison.OrdinalIgnoreCase)
             || flag.Equals("a2q7-QuestRewardTaken", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static bool IsStandardCampaignQuest(string? questId)
+    {
+        if (string.IsNullOrEmpty(questId))
+            return false;
+        if (questId.Equals("A11q0", StringComparison.OrdinalIgnoreCase)
+            || questId.Equals("a10q3a11", StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (questId.StartsWith("labyrinth_a", StringComparison.OrdinalIgnoreCase))
+            return true;
+        // Match a<act>q<n>... for acts 1..10 (e.g. a1q1, a5q1a, a10q6).
+        if (questId.Length >= 4 && (questId[0] == 'a' || questId[0] == 'A') && char.IsDigit(questId[1]))
+        {
+            int idx = 2;
+            if (questId[1] == '1' && questId.Length >= 5 && questId[2] == '0')
+                idx = 3;
+            return questId[idx] == 'q' || questId[idx] == 'Q';
+        }
+        return false;
+    }
+
+    static void AddCampaignCompletionFlags(HashSet<string> questFlags, HashSet<string> blockedFlags)
+    {
+        var states = QuestStates.Default;
+        if (states is null) return;
+
+        bool IsAllowed(string flag) =>
+            !string.IsNullOrEmpty(flag)
+            && !blockedFlags.Contains(flag)
+            && !states.IsSession(flag);
+
+        for (int act = 1; act <= 11; act++)
+        {
+            foreach (string questId in states.QuestsOfAct(act))
+            {
+                if (!IsStandardCampaignQuest(questId)) continue;
+                // Bandit choice is already pinned to Eramir in CoreCampaignFlags.
+                if (questId.Equals("a2q7", StringComparison.OrdinalIgnoreCase)) continue;
+                if (states.Complete(questId, questFlags.Contains)) continue;
+
+                var candidates = states.Of(questId)
+                    .Where(s => s.Order == 0 && s.LeaguePresent.Count == 0 && s.Present.All(IsAllowed))
+                    .OrderBy(s => s.Missing.Any(questFlags.Contains) ? 1 : 0)
+                    .ThenBy(s => s.Present.Count)
+                    .ToList();
+
+                var chosen = candidates.FirstOrDefault();
+                if (chosen is null) continue;
+                // Skip rows that contradict flags already chosen (e.g. competing bandit help endings a2q1/a2q2/a2q3).
+                if (chosen.Missing.Any(questFlags.Contains)) continue;
+
+                foreach (string flag in chosen.Present)
+                    questFlags.Add(flag);
+            }
+        }
     }
 
     static async Task GrantStarterItemsAsync(Player player, IModContext mod)

@@ -79,18 +79,22 @@ public static class CadiroVendor
             return [new NpcCatalog.Placement(CadiroNpcPath, spot.X, spot.Y, 3.14f)];
         });
 
-        // Spawn Cadiro in every player hideout by default.
+        // Spawn Cadiro as a real clickable NPC in every player hideout by default.
         GameEvents.HideoutReady.Add(owner, async player =>
         {
+            lock (player.Npcs)
+                if (player.Npcs.Values.Any(n => string.Equals(n.Npc.Id, CadiroNpcPath, StringComparison.OrdinalIgnoreCase)))
+                    return;
+            if (Npcs.Find(CadiroNpcPath) is not { Supported: true } npc)
+            {
+                mod.Log($"[anima] hideout Cadiro NPC definition not supported: {CadiroNpcPath}");
+                return;
+            }
             var world = WorldOf(player);
             var spot = world.FindOpenSpot(world.Spawn, minRadius: 4, maxRadius: 14);
             if (spot is null) return;
-            var npcId = await world.SpawnWorldObjectAsync(CadiroNpcPath, spot.Value.X, spot.Value.Y, new WorldObjectOptions
-            {
-                Rotation = 3.14f,
-                Awake = true,
-            });
-            if (npcId is uint id)
+            uint id = await SpawnNpc(player, npc, spot.Value.X, spot.Value.Y, 3.14f);
+            if (id != 0)
                 TrackId(player, id);
         });
 
