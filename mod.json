@@ -1,0 +1,39 @@
+{
+  "id": "animaleague",
+  "name": "Anima League",
+  "description": "A league focused on classic crafting techniques, magic finding, and lost modifiers to craft perfect items. Targets LocalExile 0.10.0-beta and PoE 3.29.3c.",
+  "author": "VitusVarian",
+  "version": "0.1.0",
+  "compatibleClientVersions": [
+    "0.10.0-beta"
+  ],
+  "kind": "feature",
+  "leagues": "listed",
+  "depends": [
+    "Game"
+  ],
+  "assembly": "animaleague.dll",
+  "enabled": true,
+  "nativeClient": {
+    "required": true,
+    "depends": [],
+    "sdkVersionRange": ">=1.8.0 <2.0.0",
+    "supportedBuilds": [
+      "3.29.3c"
+    ],
+    "assembly": "animaleague.Client.dll",
+    "payloadDir": "client-assets",
+    "overlays": [],
+    "datPatches": [
+      "patches/anima.datpatch.json"
+    ],
+    "replaces": [],
+    "rawAccess": false,
+    "serverHalf": {
+      "id": "animaleague",
+      "minVersion": "0.1.0",
+      "supportsGracefulFallback": false,
+      "channelName": "animaleague"
+    }
+  }
+}

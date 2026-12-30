@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>animaleague.Client</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <OutputPath Condition="'$(ModReleaseOutput)' != ''">$(ModReleaseOutput)</OutputPath>
+    <LeceSdkDir Condition="'$(LeceSdkDir)' == ''">$(MSBuildThisFileDirectory)..\..\LocalExile-ClientExtender\src\LocalExile.Client.Sdk</LeceSdkDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(LeceSdkDir)\LocalExile.Client.Sdk.csproj')">
+    <ProjectReference Include="$(LeceSdkDir)\LocalExile.Client.Sdk.csproj" Private="false" />
+  </ItemGroup>
+</Project>

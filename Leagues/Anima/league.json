@@ -1,0 +1,12 @@
+{
+  "name": "Anima",
+  "parent": "Standard",
+  "base": "Standard",
+  "hardcore": false,
+  "ssf": false,
+  "mods": [
+    "animaleague",
+    "crucible"
+  ],
+  "description": "A league based on using old crafting techniques, magic finding, and lost modifiers to craft the perfect items."
+}

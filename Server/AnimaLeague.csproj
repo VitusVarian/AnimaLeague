@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <LocalExileRoot Condition="'$(LocalExileRoot)' == ''">$(MSBuildThisFileDirectory)..\..\LocalExile</LocalExileRoot>
+    <LocalExileDir>$([MSBuild]::EnsureTrailingSlash('$(LocalExileRoot)'))</LocalExileDir>
+    <ModRootDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)\..'))</ModRootDir>
+    <ModId>animaleague</ModId>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>$(ModId)</AssemblyName>
+    <OutputPath>$(LocalExileDir)Mods\Binaries\$(ModId)\</OutputPath>
+    <OutputPath Condition="'$(ModReleaseOutput)' != ''">$(ModReleaseOutput)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Client\**;Leagues\**;sql\**;client-assets\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Program" Static="true" />
+    <Using Include="Game" Static="true" />
+    <Using Include="GameServer.Modding" />
+    <Compile Include="$(ModRootDir)*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Modding\GameServer.Modding.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Gateway\GameServer.Gateway.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Core\GameServer.Core.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)Modules\Core\Game\Game.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(ModRootDir)mod.json" Link="mod.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(ModRootDir)settings.json" Link="settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ModRootDir)Leagues\**" Exclude="$(ModRootDir)Leagues\*\Binaries\**" Link="Leagues\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ModRootDir)sql\**" Link="sql\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ModRootDir)client-assets\**" Link="client-assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

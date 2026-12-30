@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "modId": "animaleague",
+  "description": "LECE 3.29.3c data patches for Anima League: dedicated Anima BaseItemTypes (filterable while unidentified) for lost/legacy modifiers, Sentinel amulet aura effect, legacy Incursion bases, and classic 3.13 HarvestCraftOptions recipes (LifeforceType: 1=Wild, 2=Vivid, 3=Primal).",
+  "tables": {
+    "BaseItemTypes": {
+      "append": [
+        {
+          "key": "AnimaExplodeChest",
+          "cloneFromId": "Metadata/Items/Armours/BodyArmours/BodyStr15",
+          "fields": {
+            "Id": "Metadata/Items/Armours/BodyArmours/Mods/animaleague/AnimaExplodeChest",
+            "Name": "Anima Astral Plate"
+          }
+        },
+        {
+          "key": "AnimaTailwindElusiveBoots",
+          "cloneFromId": "Metadata/Items/Armours/Boots/BootsAtlas1",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Boots/Mods/animaleague/AnimaTailwindElusiveBoots",
+            "Name": "Anima Two-Toned Boots"
+          }
+        },
+        {
+          "key": "AnimaPhysTaken",
+          "cloneFromId": "Metadata/Items/Armours/Helmets/HelmetStr10",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Helmets/Mods/animaleague/AnimaPhysTaken",
+            "Name": "Anima Royal Burgonet"
+          }
+        },
+        {
+          "key": "AnimaAuraAmulet",
+          "cloneFromId": "Metadata/Items/Amulet/AmuletAtlas2",
+          "fields": {
+            "Id": "Metadata/Items/Amulets/Mods/animaleague/AnimaAuraAmulet",
+            "Name": "Anima Marble Amulet"
+          }
+        },
+        {
+          "key": "AnimaIncursion",
+          "cloneFromId": "Metadata/Items/Armours/Gloves/GlovesInt9",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Gloves/Mods/animaleague/AnimaIncursion",
+            "Name": "Anima Sorcerer Gloves"
+          }
+        },
+        {
+          "key": "AnimaDelve",
+          "cloneFromId": "Metadata/Items/Armours/Helmets/HelmetInt11",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Helmets/Mods/animaleague/AnimaDelve",
+            "Name": "Anima Hubris Circlet"
+          }
+        },
+        {
+          "key": "AnimaShaperElder",
+          "cloneFromId": "Metadata/Items/Amulets/Amulet7",
+          "fields": {
+            "Id": "Metadata/Items/Amulets/Mods/animaleague/AnimaShaperElder",
+            "Name": "Anima Onyx Amulet"
+          }
+        },
+        {
+          "key": "AnimaElevated",
+          "cloneFromId": "Metadata/Items/Armours/Boots/BootsStrDex8",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Boots/Mods/animaleague/AnimaElevated",
+            "Name": "Anima Dragonscale Boots"
+          }
+        },
+        {
+          "key": "AnimaFlask",
+          "cloneFromId": "Metadata/Items/Flasks/FlaskUtility6",
+          "fields": {
+            "Id": "Metadata/Items/Flasks/Mods/animaleague/AnimaFlask",
+            "Name": "Anima Quicksilver Flask"
+          }
+        }
+      ]
+    },
+    "HarvestCraftOptions": {
+      "append": [
+        {
+          "key": "AnimaHarvestAugmentLife",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentLife",
+            "Text": "<white>{Augment} a Rare item with a new <craftinglife>{Life} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Life modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "life",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 1500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestRemoveLife",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestRemoveLife",
+            "Text": "<white>{Remove} a random <craftinglife>{Life} modifier from an item (3.13)",
+            "Description": "Remove a random Life modifier from an item (3.13)",
+            "Command": "anima_remove",
+            "Parameters": "life",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 1000,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestRemNonAddLife",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestRemNonAddLife",
+            "Text": "<white>{Remove} a random non-<craftinglife>{Life} modifier and <white>{add} a new <craftinglife>{Life} modifier (3.13)",
+            "Description": "Remove a random non-Life modifier and add a new Life modifier (3.13)",
+            "Command": "anima_rem_non_add",
+            "Parameters": "life",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 1200,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentFire",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentFire",
+            "Text": "<white>{Augment} a Rare item with a new <craftingfire>{Fire} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Fire modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "fire",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 1500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentCold",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentCold",
+            "Text": "<white>{Augment} a Rare item with a new <craftingcold>{Cold} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Cold modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "cold",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentLightning",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentLightning",
+            "Text": "<white>{Augment} a Rare item with a new <craftinglightning>{Lightning} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Lightning modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "lightning",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentChaos",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentChaos",
+            "Text": "<white>{Augment} a Rare item with a new <craftingchaos>{Chaos} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Chaos modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "chaos",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 1500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentCrit",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentCrit",
+            "Text": "<white>{Augment} a Rare item with a new <craftingcrit>{Critical} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Critical modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "critical",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1800,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentSpeed",
+          "cloneFromId": "AugmentLife",
+          "fields": {
+            "Id": "AnimaHarvestAugmentSpeed",
+            "Text": "<white>{Augment} a Rare item with a new <craftingspeed>{Speed} modifier (3.13)",
+            "Description": "Augment a Rare item with a new Speed modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "speed",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 1800,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestAugmentInfluence",
+          "cloneFromId": "BossInfluence1",
+          "fields": {
+            "Id": "AnimaHarvestAugmentInfluence",
+            "Text": "<white>{Augment} an Influenced item with a new <white>{Influence} modifier (3.13)",
+            "Description": "Augment an Influenced item with a new Influence modifier (3.13)",
+            "Command": "anima_augment",
+            "Parameters": "influence",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 2500,
+            "SacredCost": 1,
+            "RancourCost": 1,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestReforgeKeepPrefixes",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestReforgeKeepPrefixes",
+            "Text": "<white>{Reforge} a Rare item, keeping all <white>{Prefixes} (3.13)",
+            "Description": "Reforge a Rare item, keeping all Prefixes (3.13)",
+            "Command": "anima_keep_prefixes",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 2000,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestReforgeKeepSuffixes",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestReforgeKeepSuffixes",
+            "Text": "<white>{Reforge} a Rare item, keeping all <white>{Suffixes} (3.13)",
+            "Description": "Reforge a Rare item, keeping all Suffixes (3.13)",
+            "Command": "anima_keep_suffixes",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 2000,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestReforgeMoreLikely",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestReforgeMoreLikely",
+            "Text": "<white>{Reforge} a Rare item, being more likely to receive the same modifier types (3.13)",
+            "Description": "Reforge a Rare item, being more likely to receive the same modifier types (3.13)",
+            "Command": "anima_more_likely",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1200,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestReforgeMuchMoreLikely",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestReforgeMuchMoreLikely",
+            "Text": "<white>{Reforge} a Rare item, being much more likely to receive the same modifier types (3.13)",
+            "Description": "Reforge a Rare item, being much more likely to receive the same modifier types (3.13)",
+            "Command": "anima_much_more_likely",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 2500,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestFracturePrefix3",
+          "cloneFromId": "BossInfluence1",
+          "fields": {
+            "Id": "AnimaHarvestFracturePrefix3",
+            "Text": "<white>{Fracture} a random Prefix on an item with at least 3 Prefixes (3.13)",
+            "Description": "Fracture a random Prefix on an item with at least 3 Prefixes (3.13)",
+            "Command": "anima_fracture_prefix",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 5000,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestFractureSuffix3",
+          "cloneFromId": "BossInfluence1",
+          "fields": {
+            "Id": "AnimaHarvestFractureSuffix3",
+            "Text": "<white>{Fracture} a random Suffix on an item with at least 3 Suffixes (3.13)",
+            "Description": "Fracture a random Suffix on an item with at least 3 Suffixes (3.13)",
+            "Command": "anima_fracture_suffix",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 1,
+            "LifeforceCost": 5000,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestFractureRandom5",
+          "cloneFromId": "BossInfluence1",
+          "fields": {
+            "Id": "AnimaHarvestFractureRandom5",
+            "Text": "<white>{Fracture} a random modifier on an item with at least 5 modifiers (3.13)",
+            "Description": "Fracture a random modifier on an item with at least 5 modifiers (3.13)",
+            "Command": "anima_fracture_random",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 3500,
+            "SacredCost": 1,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestSynthesise",
+          "cloneFromId": "BossInfluence1",
+          "fields": {
+            "Id": "AnimaHarvestSynthesise",
+            "Text": "<white>{Synthesise} an item, giving random Synthesised implicits (3.13)",
+            "Description": "Synthesise an item, giving random Synthesised implicits (3.13)",
+            "Command": "anima_synthesise",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 2,
+            "LifeforceCost": 5000,
+            "SacredCost": 1,
+            "RancourCost": 1,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestLuckyPrefixValues",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestLuckyPrefixValues",
+            "Text": "<white>{Reroll} the values of Prefix modifiers (Lucky) (3.13)",
+            "Description": "Reroll the values of Prefix modifiers (Lucky) (3.13)",
+            "Command": "anima_lucky_prefixes",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1500,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        },
+        {
+          "key": "AnimaHarvestLuckySuffixValues",
+          "cloneFromId": "ReforgeLife",
+          "fields": {
+            "Id": "AnimaHarvestLuckySuffixValues",
+            "Text": "<white>{Reroll} the values of Suffix modifiers (Lucky) (3.13)",
+            "Description": "Reroll the values of Suffix modifiers (Lucky) (3.13)",
+            "Command": "anima_lucky_suffixes",
+            "Parameters": "",
+            "IsEnchant": false,
+            "LifeforceType": 3,
+            "LifeforceCost": 1500,
+            "SacredCost": 0,
+            "RancourCost": 0,
+            "IsProportionalToStackSize": false,
+            "GameMode": 0
+          }
+        }
+      ]
+    }
+  }
+}

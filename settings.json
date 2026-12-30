@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "settings": {
+    "goldAutoLootRadius": {
+      "type": "number",
+      "default": 30,
+      "min": 0,
+      "max": 1000,
+      "unit": "cells",
+      "label": "Gold auto-loot radius",
+      "description": "Pickup radius in cells for gold on the ground (stock default is 15)."
+    },
+    "currencyIirLogCoefficient": {
+      "type": "number",
+      "default": 0.834,
+      "min": 0,
+      "max": 5,
+      "step": 0.01,
+      "label": "Currency IIR log coefficient",
+      "description": "Controls picks = 1 + k * ln(1 + IIR / 100). At k = 0.834, 1000% IIR gives ~3.0x Divine Orb chance."
+    },
+    "harvestCostMultiplier": {
+      "type": "number",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 10.0,
+      "step": 0.1,
+      "format": "multiplier",
+      "label": "Harvest 3.13 cost multiplier",
+      "description": "Multiplier applied to Lifeforce, Sacred Lifeforce, and Crystallised Rancour costs for Anima Horticrafting crafts."
+    },
+    "recombinatorGoldMultiplier": {
+      "type": "number",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 10.0,
+      "step": 0.1,
+      "format": "multiplier",
+      "label": "Recombinator gold cost multiplier",
+      "description": "Multiplier applied to gold-only ilvl + mod-count Recombinator combine costs."
+    },
+    "volatileVaalMinPct": {
+      "type": "integer",
+      "default": 78,
+      "min": 1,
+      "max": 200,
+      "unit": "%",
+      "label": "Volatile Vaal Orb minimum roll",
+      "description": "Minimum multiplier percentage when a Volatile Vaal Orb survives."
+    },
+    "volatileVaalMaxPct": {
+      "type": "integer",
+      "default": 140,
+      "min": 50,
+      "max": 300,
+      "unit": "%",
+      "label": "Volatile Vaal Orb maximum roll",
+      "description": "Maximum multiplier percentage when a Volatile Vaal Orb survives (stock 3.29 is 122%)."
+    },
+    "volatileVaalDestroyPct": {
+      "type": "integer",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "label": "Volatile Vaal Orb destroy chance",
+      "description": "Chance that a Volatile Vaal Orb destroys the unique item."
+    },
+    "reflectiveMistMinMultiplier": {
+      "type": "number",
+      "default": 1.5,
+      "min": 1.0,
+      "max": 5.0,
+      "step": 0.1,
+      "format": "multiplier",
+      "label": "Reflecting Mist minimum multiplier",
+      "description": "Lower bound for Reflecting Mist modifier magnitude scaling."
+    },
+    "reflectiveMistMaxMultiplier": {
+      "type": "number",
+      "default": 2.4,
+      "min": 1.0,
+      "max": 5.0,
+      "step": 0.1,
+      "format": "multiplier",
+      "label": "Reflecting Mist maximum multiplier",
+      "description": "Upper bound for Reflecting Mist modifier modifier magnitude scaling (stock 3.29 is ~2.1x)."
+    },
+    "uberElderLegacyShapersTouchChancePct": {
+      "type": "number",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Uber Elder legacy Shaper's Touch chance",
+      "description": "Drop chance on Uber Elder kill for the legacy 3.10 Shaper's Touch."
+    },
+    "pinnacleIiqGearChancePct": {
+      "type": "number",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Eater/Exarch IIQ rare gear chance",
+      "description": "Chance for Eater of Worlds or Searing Exarch to drop a rare item with a legacy Item Quantity modifier."
+    },
+    "pinnacleIiqGemChancePct": {
+      "type": "number",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Eater/Exarch IIQ Support gem chance",
+      "description": "Chance for Eater of Worlds or Searing Exarch to drop an Item Quantity Support gem."
+    },
+    "tattooGoldPriceMultiplier": {
+      "type": "number",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 10.0,
+      "step": 0.1,
+      "format": "multiplier",
+      "label": "Cadiro Tattoo gold price multiplier",
+      "description": "Global multiplier on Cadiro's Tattoo prices (baseline: 100k/400k/1M/2M, and 10M for 7-adjacent Makanga tattoos)."
+    },
+    "animaBaseDropChancePct": {
+      "type": "number",
+      "default": 8.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Anima lost-mod base drop chance",
+      "description": "Base chance on eligible league/boss kills to drop an Anima lost-modifier base."
+    },
+    "blackMorriganTwwtChancePct": {
+      "type": "number",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Black Morrigan That Which Was Taken chance",
+      "description": "Drop chance on Black Morrigan kill in the Viridian Wildwood for That Which Was Taken."
+    },
+    "beyondVolatileVaalChancePct": {
+      "type": "number",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Beyond Volatile Vaal Orb chance",
+      "description": "Chance for Beyond bosses/rares to drop a Volatile Vaal Orb."
+    },
+    "rogueExileVeiledOrbChancePct": {
+      "type": "number",
+      "default": 8.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Rogue Exile Veiled Orb chance",
+      "description": "Chance for a Rogue Exile kill to drop a Veiled Chaos Orb or Veiled Exalted Orb."
+    },
+    "rogueExileHeistReplicaChancePct": {
+      "type": "number",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.5,
+      "unit": "%",
+      "label": "Rogue Exile Replica/alt-base chance",
+      "description": "Chance for a Rogue Exile kill to drop a Heist alternate base or Replica unique."
+    },
+    "bestiaryFossilDropChancePct": {
+      "type": "number",
+      "default": 35.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Bestiary Fossil & Resonator drop chance",
+      "description": "Chance on Bestiary beast kill to drop relocated Delve Fossils/Resonators."
+    },
+    "deliriumAuraClusterChancePct": {
+      "type": "number",
+      "default": 15.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Delirium Aura Effect cluster chance",
+      "description": "Chance on Delirium reward/boss drop to include an Aura Effect Medium Cluster Jewel (current 3.29 notables)."
+    },
+    "incursionRuneDropChancePct": {
+      "type": "number",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Incursion Settlers Rune drop chance",
+      "description": "Chance on Incursion chest/architect reward to drop relocated Settlers Runes."
+    },
+    "catalystDropChancePct": {
+      "type": "number",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "unit": "%",
+      "label": "Incursion/Breach Catalyst drop chance",
+      "description": "Chance on Incursion or Breach drops to include relocated Catalysts."
+    }
+  }
+}
