@@ -3,9 +3,10 @@ using GameServer.Core.Protocol.Instance;
 
 /// <summary>
 /// Anima league entry point (LeagueRank 0).
-/// Runs strictly before Core modules (ModuleRank 1), allowing Anima to intercept LECE-appended
-/// <c>anima_*</c> Harvest 3.13 crafts on <c>C→S 0x274</c> while passing kept 3.29 crafts through
-/// to <c>HarvestModule</c>.
+/// Compiled standalone by LocalExile's ModHost with ONLY GameServer.Modding, GameServer.Core, and
+/// GameServer.Gateway (no Modules/Core/Game reference and no implicit static Program/Game usings).
+/// Runs strictly before Core modules (ModuleRank 1), intercepting LECE-appended <c>anima_*</c> Harvest
+/// 3.13 crafts on <c>C→S 0x274</c> while passing kept 3.29 crafts through to <c>HarvestModule</c>.
 /// </summary>
 public sealed class AnimaLeague : League
 {
@@ -29,7 +30,8 @@ public sealed class AnimaLeague : League
         int SacredCost,
         int RancourCost);
 
-    sealed record CraftOutcome(uint RemovedId, InventoryItem Changed, List<ItemMoves.Price> Payments);
+    sealed record Paid(PlayerInventories.Payment? Inventory, AccountStash.Payment? Stash);
+    sealed record CraftOutcome(uint RemovedId, InventoryItem Changed, List<Paid> Payments);
 
     Dictionary<ushort, AnimaHarvestRow>? _animaCrafts;
 
@@ -40,8 +42,7 @@ public sealed class AnimaLeague : League
 
         GameEvents.Packet(InstanceHarvest.CraftId).Add(league.Manifest.Id, async (player, bytes) =>
         {
-            var world = WorldOf(player);
-            if (world.OpenWindowOwner != HarvestWindow)
+            if (player.ModuleWindow != HarvestWindow)
                 return false;
 
             ushort hash;
@@ -85,10 +86,12 @@ public sealed class AnimaLeague : League
 
     static async Task HandleAnimaCraftAsync(IModuleContext league, Player player, AnimaHarvestRow row)
     {
-        var modPlayer = PlayerOf(player);
-        var items = ItemsOf(player);
-        var stash = PersonalStashOf(player);
-        var catalog = ItemsFor(player);
+        var catalog = Program.Items;
+        string charName = string.IsNullOrEmpty(player.Character.Name) ? "Exile" : player.Character.Name;
+        var items = PlayerInventories.For(charName, catalog);
+        var stash = AccountStash.For(
+            AccountStash.Key(player.Character.Account ?? charName, player.Character.League),
+            catalog);
 
         var costs = new List<(uint Hash, int Amount)>(3);
         string? primaryId = row.LifeforceType switch
@@ -125,14 +128,14 @@ public sealed class AnimaLeague : League
             var crafted = ApplyCraft(row, targets[0].Item, catalog, Random.Shared, out refusal);
             if (crafted is null) return null;
 
-            var payments = new List<ItemMoves.Price>(costs.Count);
+            var payments = new List<Paid>(costs.Count);
             foreach (var (hash, amt) in costs)
             {
                 int inInv = items.Count(PlayerInventories.MainInventory, hash);
                 int fromInv = Math.Min(amt, inInv);
                 var paidInv = fromInv > 0 ? items.Pay(PlayerInventories.MainInventory, hash, fromInv) : null;
                 var paidStash = amt > fromInv ? stash.Pay(hash, amt - fromInv) : null;
-                payments.Add(new ItemMoves.Price(paidInv, paidStash));
+                payments.Add(new Paid(paidInv, paidStash));
             }
             var changed = items.Change(HarvestSlot, targets[0].Id, _ => crafted);
             if (changed is null)
@@ -143,14 +146,15 @@ public sealed class AnimaLeague : League
             return new CraftOutcome(targets[0].Id, changed, payments);
         });
 
-        await modPlayer.Send(InstanceHarvest.CraftResult(0), $"0x0276 Anima Harvest {row.Id}");
+        await Program.Send(player, InstanceHarvest.CraftResult(0), $"0x0276 Anima Harvest {row.Id}");
         if (outcome is null)
         {
-            if (refusal is not null) await modPlayer.Tell($"[Anima Harvest] {refusal}");
+            if (refusal is not null)
+                await Program.Send(player, InstanceChat.ChatLine($"[Anima Harvest] {refusal}"), "Anima Harvest refusal");
             return;
         }
 
-        await Send(player, InstanceItems.InventoryChange(
+        await Program.Send(player, InstanceItems.InventoryChange(
             PlayerInventories.InventoryId(HarvestSlot),
             items.NextRevision(HarvestSlot),
             [outcome.RemovedId],
@@ -160,13 +164,27 @@ public sealed class AnimaLeague : League
         foreach (var payment in outcome.Payments)
         {
             if (payment.Inventory is { } paid)
-                await Send(player, InstanceItems.InventoryChange(
+                await Program.Send(player, InstanceItems.InventoryChange(
                     PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                     items.NextRevision(PlayerInventories.MainInventory),
                     [.. paid.Removed, .. paid.Changed.Select(c => c.Id)],
                     paid.Changed),
                     $"Anima Harvest {row.Id}: Lifeforce paid");
-            await SendStashPayment(player, stash, payment.Stash);
+
+            if (payment.Stash is { } stashPaid)
+            {
+                foreach (var (tab, (removed, changed)) in stashPaid.Tabs)
+                {
+                    if (player.Connection.StashTabsSent.Contains(tab))
+                        await Program.Send(player, InstanceItems.InventoryChange(
+                            stash.InventoryOf(tab),
+                            stash.NextRevision(tab),
+                            [.. removed, .. changed.Select(c => c.Id)],
+                            changed,
+                            stash.IsGuild ? InstanceStash.GuildManager : (byte)0),
+                            $"Anima Harvest {row.Id}: stash tab {tab} paid");
+                }
+            }
         }
 
         league.Log($"[anima-league] {player.Character.Name} ran 3.13 craft {row.Id}");
