@@ -12,11 +12,9 @@ using GameServer.Core.Protocol.Instance;
 /// Stock includes current + legacy Honoured Tattoos, excludes any <c>DNT</c> tattoos and any class-specific
 /// (<c>Forbidden Tattoo of the ...</c>) tattoos.
 /// Gold pricing (baseline 100,000 gold / map):
-///   - Tier 1 (Common Utility):   100,000 (1 map)
-///   - Tier 2 (Build-Enabling):   400,000 (4 maps)
-///   - Tier 3 (High Impact):    1,000,000 (10 maps)
-///   - Tier 4 (Chase/Honoured): 2,000,000 (20 maps)
-///   - 7-Adjacent (Makanga):   10,000,000 (100 maps)
+///   - 100K (Standard):                 100,000 (1 map)
+///   - 2M   (Honoured/Journey/High):  2,000,000 (20 maps)
+///   - 10M  (7-Adjacent / Makanga):  10,000,000 (100 maps)
 /// </para>
 /// </summary>
 public static class CadiroVendor
@@ -38,7 +36,7 @@ public static class CadiroVendor
         "OfTheTemplar", "OfTheShadow", "OfTheScion",
     ];
 
-    static readonly string[] Tier4Keywords =
+    static readonly string[] TwoMillionKeywords =
     [
         "Honoured Tattoo of the Hunter",
         "Honoured Tattoo of the Warlord",
@@ -51,23 +49,22 @@ public static class CadiroVendor
         "Honoured Tattoo of the Pa",
         "Honoured Tattoo of the Berserker",
         "Honoured Tattoo of the Flood",
+        "Honoured Tattoo of the Oak",
+        "Honoured Tattoo of the Turtle",
+        "Honoured Tattoo of the Sky",
+        "Honoured Tattoo of the Dove",
+        "Honoured Tattoo of the Tuatara",
+        "Honoured Tattoo of the Pillager",
         "Journey Tattoo",
         "Additional Projectile",
         "Skill Gem Level",
-    ];
-
-    static readonly string[] Tier3Keywords =
-    [
-        "Reservation", "Aura", "Maximum", "Strike", "Curse", "Brand", "Minion",
-        "Honoured Tattoo of the Oak", "Honoured Tattoo of the Turtle",
-        "Honoured Tattoo of the Sky", "Honoured Tattoo of the Dove",
-        "Honoured Tattoo of the Tuatara", "Honoured Tattoo of the Pillager",
-    ];
-
-    static readonly string[] Tier2Keywords =
-    [
-        "Chaos", "Suppress", "Flask", "Critical", "Attack Speed", "Cast Speed",
-        "Movement", "Avoid", "Cooldown", "Leech", "Warcry", "Freeze", "Maim", "Blind",
+        "Reservation",
+        "Aura",
+        "Maximum",
+        "Strike",
+        "Curse",
+        "Brand",
+        "Minion",
     ];
 
     public static void Register(string owner, Func<AnimaSettings> getSettings, IModContext mod)
@@ -95,10 +92,24 @@ public static class CadiroVendor
                 mod.Log($"[anima] hideout Cadiro NPC definition not supported: {CadiroNpcPath}");
                 return;
             }
-            var world = WorldOf(player);
-            var spot = world.FindOpenSpot(world.Spawn, minRadius: 4, maxRadius: 14);
-            if (spot is null) return;
-            uint id = await SpawnNpc(player, npc, spot.Value.X, spot.Value.Y, 3.14f);
+            int x, y;
+            float rotation;
+            string editorKey = "npc:" + CadiroNpcPath;
+            if (SavedHideoutPlacements(player)?.GetValueOrDefault(editorKey) is { } saved)
+            {
+                x = saved.X;
+                y = saved.Y;
+                rotation = saved.Rotation;
+            }
+            else
+            {
+                var world = WorldOf(player);
+                var spot = world.FindOpenSpot(world.Spawn, minRadius: 4, maxRadius: 14);
+                if (spot is null) return;
+                (x, y) = spot.Value;
+                rotation = 3.14f;
+            }
+            uint id = await SpawnNpc(player, npc, x, y, rotation);
             if (id != 0)
                 TrackId(player, id);
         });
@@ -152,12 +163,8 @@ public static class CadiroVendor
         // 7-adjacent-skill (Makanga) tattoos: 10,000,000 gold (100 maps).
         if (tattooName.Contains("Makanga", StringComparison.OrdinalIgnoreCase))
             basePrice = 10_000_000;
-        else if (Tier4Keywords.Any(k => tattooName.Contains(k, StringComparison.OrdinalIgnoreCase)))
+        else if (TwoMillionKeywords.Any(k => tattooName.Contains(k, StringComparison.OrdinalIgnoreCase)))
             basePrice = 2_000_000;
-        else if (Tier3Keywords.Any(k => tattooName.Contains(k, StringComparison.OrdinalIgnoreCase)))
-            basePrice = 1_000_000;
-        else if (Tier2Keywords.Any(k => tattooName.Contains(k, StringComparison.OrdinalIgnoreCase)))
-            basePrice = 400_000;
         else
             basePrice = 100_000;
 
@@ -207,13 +214,12 @@ public static class CadiroVendor
         var items = ItemsOf(player);
         var stock = GetStock(player, settings);
 
+        double mult = Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0);
         (string Name, uint Colour, Func<string, uint, bool> Match)[] tiers =
         [
-            ("Makanga",  0xFFFFB000, (name, _) => name.Contains("Makanga", StringComparison.OrdinalIgnoreCase)),
-            ("Honoured", 0xFFD060FF, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price >= 2_000_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1),
-            ("Tier 3",   0xFF40C0FF, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price >= 1_000_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1 && price < 2_000_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1),
-            ("Tier 2",   0xFF60E060, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price >= 400_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1 && price < 1_000_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1),
-            ("Tier 1",   0xFFD8D8D8, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price < 400_000 * Math.Clamp(settings.TattooGoldPriceMultiplier, 0.1, 10.0) - 1),
+            ("10M",  0xFFFFB000, (name, _) => name.Contains("Makanga", StringComparison.OrdinalIgnoreCase)),
+            ("2M",   0xFFD060FF, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price >= 2_000_000 * mult - 1),
+            ("100K", 0xFFD8D8D8, (name, price) => !name.Contains("Makanga", StringComparison.OrdinalIgnoreCase) && price < 2_000_000 * mult - 1),
         ];
 
         var tabs = new List<NpcShops.ShopTab>();

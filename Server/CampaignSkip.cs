@@ -12,6 +12,8 @@ using GameServer.Core.Protocol.Instance;
 public static class CampaignSkip
 {
     public const string KaruiShoresAreaId = "2_11_endgame_town";
+    public const string HarvestStationType = "Metadata/MiscellaneousObjects/Harvest/CraftingSilo_Hideout";
+    public const string HarvestSkinStationType = "Metadata/MiscellaneousObjects/Harvest/Mtx/TreeHorticraftingStation";
     public const int StartingLevel = 65;
     const string SkipAppliedKey = "animaleague:campaign_skipped:v1";
 
@@ -86,7 +88,20 @@ public static class CampaignSkip
 
         GameEvents.PlayerEntered.Add(owner, async player =>
         {
+            await EnsureHideoutStationUnlocksAsync(player);
             await EnsureCampaignSkippedAsync(player, mod);
+        });
+
+        // Ensure Horticrafting Station is present even in already-generated hideout instances
+        // (HarvestModule.StationOf automatically picks up editorKey "harvest").
+        GameEvents.ClientReady.Add(owner, async player =>
+        {
+            if (HideoutCatalog.ByArea(player.Layout.Hash) is null)
+                return;
+            if (HasHarvestStationInArea(player))
+                return;
+            await WorldOf(player).SpawnHideoutStation(
+                HideoutSlot.Large, HarvestStationType, "harvest", "Horticrafting Station");
         });
 
         // Remind unascended characters once when entering hideout that /ascend opens the native selector.
@@ -120,6 +135,34 @@ public static class CampaignSkip
             }
             await Send(conn, InstanceWaypoints.OpenUi(InstanceWaypoints.AscendancySelectUi), "0x007b Anima /ascend class selector");
         });
+    }
+
+    static async Task EnsureHideoutStationUnlocksAsync(Player player)
+    {
+        var missing = new List<int>(2);
+        if (!player.Character.HasLeagueQuestFlag(Quests.League.HarvestOshabiIntroduced))
+            missing.Add(Quests.League.HarvestOshabiIntroduced);
+        if (!player.Character.HasLeagueQuestFlag(Recombinator.LqfRecombinatorUnlocked))
+            missing.Add(Recombinator.LqfRecombinatorUnlocked);
+        if (missing.Count > 0)
+            await WorldOf(player).SetLeagueQuestFlagsAsync(missing, on: true);
+    }
+
+    static bool HasHarvestStationInArea(Player player)
+    {
+        foreach (var (id, entry) in player.HideoutEditor.All())
+            if (entry.Key == "harvest" && player.Area.Objects.Has(id))
+                return true;
+        List<uint>? candidates = null;
+        lock (player.HideoutDoodads)
+            foreach (var (id, doodad) in player.HideoutDoodads)
+                if (doodad.Type == HarvestStationType || doodad.Type == HarvestSkinStationType)
+                    (candidates ??= []).Add(id);
+        if (candidates is not null)
+            foreach (uint id in candidates)
+                if (player.Area.Objects.Has(id))
+                    return true;
+        return false;
     }
 
     static async Task EnsureCampaignSkippedAsync(Player player, IModContext mod)

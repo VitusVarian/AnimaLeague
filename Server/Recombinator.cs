@@ -21,7 +21,8 @@ using GameServer.Core.Protocol.Instance;
 /// </summary>
 public static class Recombinator
 {
-    public const string RecombinatorStationType = "Metadata/Terrain/Missions/Hideouts/Objects/VillageRecombinator";
+    public const string RecombinatorStationType = "Metadata/MiscellaneousObjects/Settlers/RecombinatingBench";
+    public const int LqfRecombinatorUnlocked = 1578; // VillageKingsmarchRecombinatorUnlocked
     const string CrucibleTreeKey = "crucible.tree";
     const string WindowName = "anima-recombinator";
     const int MagicDustResourceRow = 20;
@@ -41,16 +42,66 @@ public static class Recombinator
         [0.00, 0.00, 0.15, 0.85], // N=6
     ];
 
+    static bool HasRecombinatorInArea(Player player)
+    {
+        foreach (var (id, entry) in player.HideoutEditor.All())
+            if (entry.Key == WindowName && player.Area.Objects.Has(id))
+                return true;
+        List<uint>? candidates = null;
+        lock (player.HideoutDoodads)
+            foreach (var (id, doodad) in player.HideoutDoodads)
+                if (string.Equals(doodad.Type, RecombinatorStationType, StringComparison.OrdinalIgnoreCase))
+                    (candidates ??= []).Add(id);
+        if (candidates is not null)
+            foreach (uint id in candidates)
+                if (player.Area.Objects.Has(id))
+                    return true;
+        return false;
+    }
+
+    static bool IsRecombinatorObject(Player player, uint targetId)
+    {
+        if (StationIds.TryGetValue(player, out uint stationId) && targetId == stationId)
+            return true;
+        if (player.HideoutEditor.TryGet(targetId, out var entry) && entry.Key == WindowName && player.Area.Objects.Has(targetId))
+            return true;
+        lock (player.HideoutDoodads)
+            if (player.HideoutDoodads.TryGetValue(targetId, out var doodad)
+                && string.Equals(doodad.Type, RecombinatorStationType, StringComparison.OrdinalIgnoreCase)
+                && player.Area.Objects.Has(targetId))
+                return true;
+        return false;
+    }
+
+    static async Task EnsureRecombinatorSpawnedAsync(Player player, IModContext mod)
+    {
+        if (HideoutCatalog.ByArea(player.Layout.Hash) is null)
+            return;
+        if (HasRecombinatorInArea(player))
+            return;
+        if (await WorldOf(player).SpawnHideoutStation(
+            HideoutSlot.Small, RecombinatorStationType, WindowName, "Kalguur Recombinator") is uint id)
+        {
+            StationIds[player] = id;
+        }
+        else
+        {
+            mod.Log($"[anima] failed to spawn Recombinator station '{RecombinatorStationType}' in hideout {player.Layout.Id}");
+        }
+    }
+
     public static void Register(string owner, Func<AnimaSettings> getSettings, IModContext mod)
     {
         // Spawn the Recombinator bench in HideoutSlot.Small (previously Heist Locker, now free).
         GameEvents.HideoutReady.Add(owner, async player =>
         {
-            if (await WorldOf(player).SpawnHideoutStation(
-                HideoutSlot.Small, RecombinatorStationType, WindowName, "Kalguur Recombinator") is uint id)
-            {
-                StationIds[player] = id;
-            }
+            await EnsureRecombinatorSpawnedAsync(player, mod);
+        });
+
+        // Fallback for already-generated hideout instances (e.g. after mod update/reload).
+        GameEvents.ClientReady.Add(owner, async player =>
+        {
+            await EnsureRecombinatorSpawnedAsync(player, mod);
         });
 
         GameEvents.PlayerLeaving.Add(owner, (player, reason) =>
@@ -63,7 +114,7 @@ public static class Recombinator
         // Open the native Recombinator UI when clicked (Settlers module is removed).
         GameEvents.ObjectUse.Add(owner, async (player, use, at) =>
         {
-            if (!StationIds.TryGetValue(player, out uint stationId) || use.TargetId != stationId)
+            if (!IsRecombinatorObject(player, use.TargetId))
                 return false;
 
             var world = WorldOf(player);
