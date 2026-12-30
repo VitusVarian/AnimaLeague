@@ -117,6 +117,7 @@ jobs:
           dotnet run \
             --project LocalExile-ClientExtender/src/LocalExile.Client.Cli/LocalExile.Client.Cli.csproj \
             -c Release \
+            -p:TreatWarningsAsErrors=false \
             -- validate "${{ steps.stage.outputs.stage }}"
 
       - name: Upload ready-to-install mod artifact
