@@ -36,6 +36,22 @@ public static class BeastOrbs
     const string MenagerieDisabledMessage =
         "The Menagerie is disabled in Anima League. Capture red beasts in maps to drop itemized Beast Crafting Orbs.";
 
+    sealed record OrbDefinition(string Id, string Name, string VisualId, ushort VisualHash);
+
+    static readonly OrbDefinition[] OrbDefinitions =
+    [
+        new(Corrupt30QualityId, "Beast Orb of Ruined Tempering", "Mods/animaleague/BeastOrbCorrupt30Quality", 60000),
+        new(RerollSynthId, "Beast Orb of Shifting Synthesis", "Mods/animaleague/BeastOrbRerollSynth", 60001),
+        new(AspectCatId, "Beast Orb of the Cat", "Mods/animaleague/BeastOrbAspectCat", 60003),
+        new(AspectCrabId, "Beast Orb of the Crab", "Mods/animaleague/BeastOrbAspectCrab", 60004),
+        new(AspectSpiderId, "Beast Orb of the Spider", "Mods/animaleague/BeastOrbAspectSpider", 60005),
+        new(AspectAvianId, "Beast Orb of the Avian", "Mods/animaleague/BeastOrbAspectAvian", 60006),
+        new(ImprintMagicId, "Beast Orb of Memory", "Mods/animaleague/BeastOrbImprintMagic", 60007),
+        new(SplitThreeWayId, "Beast Orb of Threefold Division", "Mods/animaleague/BeastOrbSplitThreeWay", 60009),
+        new(AddMetaModId, "Beast Orb of Forbidden Craft", "Mods/animaleague/BeastOrbAddMetaMod", 60010),
+        new(HinekoraMagicId, "Beast Orb of Frost Sight", "Mods/animaleague/BeastOrbHinekoraMagic", 60011),
+    ];
+
     static readonly string[] MetaModIds =
     [
         "StrMasterItemGenerationCannotChangePrefixes",
@@ -94,6 +110,9 @@ public static class BeastOrbs
 
     public static void Register(string owner, Func<AnimaSettings> getSettings, IModContext mod)
     {
+        // 0. Register all 10 Beast Orbs in the server ItemCatalog so they exist alongside anima.datpatch.json.
+        RegisterItemOverlays(owner, mod);
+
         // 1. Block Menagerie travel (World-panel pin 0x017b and /menagerie command).
         GameEvents.Packet(InstanceWaypoints.VisitMenagerieId).Add(owner, async (player, _) =>
         {
@@ -201,6 +220,39 @@ public static class BeastOrbs
         });
 
         mod.Log($"[anima] BeastOrbs registered ({BeastToOrb.Count} red beast -> orb mappings; Menagerie disabled).");
+    }
+
+    static void RegisterItemOverlays(string owner, IModContext mod)
+    {
+        var template = Items.ById("Metadata/Items/Currency/CurrencyRerollRare");
+        if (template is null)
+        {
+            mod.Log("[anima] WARNING: CurrencyRerollRare template missing; cannot register Beast Orb overlays.");
+            return;
+        }
+
+        int registered = 0;
+        int nextRow = 100_000;
+        foreach (var def in OrbDefinitions)
+        {
+            ItemCatalog.RegisterVisualOverlay(owner, def.VisualId, def.VisualHash);
+            var baseType = template with
+            {
+                Row = nextRow++,
+                Id = def.Id,
+                Name = def.Name,
+                Hash = ItemCatalog.ComputeHash32(def.Id),
+                VisualIdentity = def.VisualHash,
+                MaxStack = 10,
+            };
+            ItemCatalog.RegisterOverlay(
+                owner,
+                baseType,
+                new ItemCatalog.BaseTypeOverlayOptions(VisualIdentityId: def.VisualId, CurrencyAction: "reroll"));
+            registered++;
+        }
+
+        mod.Log($"[anima] Registered {registered} Beast Orb ItemCatalog overlays.");
     }
 
     public static string GetPreferredTab(string characterName, AnimaSettings settings)
