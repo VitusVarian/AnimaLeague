@@ -36,20 +36,20 @@ public static class BeastOrbs
     const string MenagerieDisabledMessage =
         "The Menagerie is disabled in Anima League. Capture red beasts in maps to drop itemized Beast Crafting Orbs.";
 
-    sealed record OrbDefinition(string Id, string Name, string VisualId, ushort VisualHash);
+    sealed record OrbDefinition(string ShortKey, string Id, string Name, string VisualId, ushort VisualHash);
 
     static readonly OrbDefinition[] OrbDefinitions =
     [
-        new(Corrupt30QualityId, "Beast Orb of Ruined Tempering", "Mods/animaleague/BeastOrbCorrupt30Quality", 60000),
-        new(RerollSynthId, "Beast Orb of Shifting Synthesis", "Mods/animaleague/BeastOrbRerollSynth", 60001),
-        new(AspectCatId, "Beast Orb of the Cat", "Mods/animaleague/BeastOrbAspectCat", 60003),
-        new(AspectCrabId, "Beast Orb of the Crab", "Mods/animaleague/BeastOrbAspectCrab", 60004),
-        new(AspectSpiderId, "Beast Orb of the Spider", "Mods/animaleague/BeastOrbAspectSpider", 60005),
-        new(AspectAvianId, "Beast Orb of the Avian", "Mods/animaleague/BeastOrbAspectAvian", 60006),
-        new(ImprintMagicId, "Beast Orb of Memory", "Mods/animaleague/BeastOrbImprintMagic", 60007),
-        new(SplitThreeWayId, "Beast Orb of Threefold Division", "Mods/animaleague/BeastOrbSplitThreeWay", 60009),
-        new(AddMetaModId, "Beast Orb of Forbidden Craft", "Mods/animaleague/BeastOrbAddMetaMod", 60010),
-        new(HinekoraMagicId, "Beast Orb of Frost Sight", "Mods/animaleague/BeastOrbHinekoraMagic", 60011),
+        new("quality", Corrupt30QualityId, "Beast Orb of Ruined Tempering", "Mods/animaleague/BeastOrbCorrupt30Quality", 60000),
+        new("synth", RerollSynthId, "Beast Orb of Shifting Synthesis", "Mods/animaleague/BeastOrbRerollSynth", 60001),
+        new("cat", AspectCatId, "Beast Orb of the Cat", "Mods/animaleague/BeastOrbAspectCat", 60003),
+        new("crab", AspectCrabId, "Beast Orb of the Crab", "Mods/animaleague/BeastOrbAspectCrab", 60004),
+        new("spider", AspectSpiderId, "Beast Orb of the Spider", "Mods/animaleague/BeastOrbAspectSpider", 60005),
+        new("avian", AspectAvianId, "Beast Orb of the Avian", "Mods/animaleague/BeastOrbAspectAvian", 60006),
+        new("imprint", ImprintMagicId, "Beast Orb of Memory", "Mods/animaleague/BeastOrbImprintMagic", 60007),
+        new("split", SplitThreeWayId, "Beast Orb of Threefold Division", "Mods/animaleague/BeastOrbSplitThreeWay", 60009),
+        new("meta", AddMetaModId, "Beast Orb of Forbidden Craft", "Mods/animaleague/BeastOrbAddMetaMod", 60010),
+        new("hinekora", HinekoraMagicId, "Beast Orb of Frost Sight", "Mods/animaleague/BeastOrbHinekoraMagic", 60011),
     ];
 
     static readonly string[] MetaModIds =
@@ -147,6 +147,46 @@ public static class BeastOrbs
             }
             SetPreferredTab(key, name);
             await player.Tell($"[Anima] Beast Orb stash tab set to \"{name}\". Ctrl+Click Beast Orbs will route there when LECE client routing is active.");
+        });
+
+        // 2b. Testing commands to grant Beast Orbs directly to inventory (overflows to ground if full).
+        GameEvents.Command(owner, "anima_beast_orbs",
+            "/anima_beast_orbs [count] — grant all 10 Beast Orbs to your inventory (testing)", async (conn, args) =>
+        {
+            int count = args.Length > 0 && int.TryParse(args[0], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
+            await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
+        });
+
+        GameEvents.Command(owner, "anima_beast_orb",
+            "/anima_beast_orb <name|all> [count] — grant a specific Beast Orb (quality, synth, cat, crab, spider, avian, imprint, split, meta, hinekora)", async (conn, args) =>
+        {
+            var player = PlayerOf(conn);
+            if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
+            {
+                string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
+                await player.Tell($"[Anima] Usage: /anima_beast_orb <all|{keys}> [count]");
+                return;
+            }
+            string query = args[0].Trim();
+            int count = args.Length > 1 && int.TryParse(args[1], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
+            if (query.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
+                return;
+            }
+            var matches = OrbDefinitions
+                .Where(d => d.ShortKey.Equals(query, StringComparison.OrdinalIgnoreCase)
+                    || d.ShortKey.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || d.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || d.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (matches.Length == 0)
+            {
+                string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
+                await player.Tell($"[Anima] Unknown Beast Orb \"{query}\". Valid keys: {keys}");
+                return;
+            }
+            await GrantOrbsAsync(conn, matches, count, mod);
         });
 
         // 3. Bounce anyone who somehow enters Menagerie_Hub and prune Bestiary capture list.
@@ -628,6 +668,30 @@ public static class BeastOrbs
             return;
         }
         ctx.Result = locked;
+    }
+
+    static async Task GrantOrbsAsync(Player player, IReadOnlyList<OrbDefinition> defs, int count, IModContext mod)
+    {
+        var catalog = ItemsFor(player);
+        int granted = 0;
+        int missing = 0;
+        foreach (var def in defs)
+        {
+            var orbType = catalog.ById(def.Id);
+            if (orbType is null)
+            {
+                missing++;
+                mod.Log($"[anima] /anima_beast_orb missing catalog entry: {def.Id}");
+                continue;
+            }
+            var orb = ItemCatalog.Create(orbType) with { StackSize = (ushort)Math.Clamp(count, 1, orbType.MaxStack) };
+            await GiveOrDropItemAsync(player, orb, mod, $"{def.Name} dropped at feet (inventory full).");
+            granted++;
+        }
+        await PlayerOf(player).Tell(
+            missing == 0
+                ? $"[Anima] Added {granted} Beast Orb stack(s) (x{count})."
+                : $"[Anima] Added {granted} Beast Orb stack(s) (x{count}); {missing} missing from catalog.");
     }
 
     static async Task GiveOrDropItemAsync(Player player, Item item, IModContext mod, string droppedMessage)
