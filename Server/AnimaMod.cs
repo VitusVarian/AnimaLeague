@@ -19,14 +19,20 @@ public sealed class AnimaMod : IMod, IDisposable
         BeastOrbs.Register(id, GetSettings, mod);
         AnimaDrops.Register(id, GetSettings);
 
-        GameEvents.Command(id, "anima", "/anima — show active Anima League rules and tuning settings", (conn, _) =>
+        GameEvents.Command(id, "anima", "/anima — show active Anima League rules, tuning settings, and commands", (conn, _) =>
         {
             var s = GetSettings();
             var p = PlayerOf(conn);
             p.Tell($"[Anima League v{mod.Manifest.Version}] Target: LE 0.10.0-beta / PoE 3.29.3c");
             p.Tell($"  • Gold auto-loot: {s.GoldAutoLootRadius:0} cells | IIR->Currency k={s.CurrencyIirLogCoefficient:0.###} (1000% IIR = {MagicFind.PreviewCurrencyPicks(1000, s.CurrencyIirLogCoefficient):0.00}x Divine)");
             p.Tell($"  • Volatile Vaal: {s.VolatileVaalMinPct}%–{s.VolatileVaalMaxPct}% ({s.VolatileVaalDestroyPct}% destroy) | Mist: {s.ReflectiveMistMinMultiplier:0.##}x–{s.ReflectiveMistMaxMultiplier:0.##}x");
-            p.Tell($"  • Recombinator: gold-only x{s.RecombinatorGoldMultiplier:0.##} | Cadiro Tattoos: x{s.TattooGoldPriceMultiplier:0.##} (use /tattoos)");
+            p.Tell($"  • Recombinator: gold-only x{s.RecombinatorGoldMultiplier:0.##} | Cadiro Tattoos: x{s.TattooGoldPriceMultiplier:0.##}");
+            p.Tell("  • Commands:");
+            p.Tell("    /ascend — open Ascendancy selector in hideout");
+            p.Tell("    /tattoos [search], /buy_tattoo <name> — Cadiro Tattoo shop");
+            p.Tell("    /anima_harvest, /anima_harvest_craft <key> — 3.13 Horticrafting");
+            p.Tell("    /anima_beast_tab [name] — Beast Orb stash tab");
+            p.Tell("    /anima_beast_orbs [count], /anima_beast_orb <key|all> [count] — grant Beast Orbs (test)");
             return Task.CompletedTask;
         });
 
