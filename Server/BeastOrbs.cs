@@ -292,35 +292,6 @@ public static class BeastOrbs
         await GrantOrbsAsync(conn, matches, count, mod);
     }
 
-    /// <summary>Reverts Einhar's intro quest flags so the character can re-complete the first Act 2 encounter (testing LocalExile#2839).</summary>
-    public static async Task HandleResetEinharCommandAsync(Player conn)
-    {
-        (int Flag, string Name)[] einharFlags =
-        [
-            (Quests.League.EinharMissionReceived, nameof(Quests.League.EinharMissionReceived)),
-            (Quests.League.EinharCapturedRedBeast, nameof(Quests.League.EinharCapturedRedBeast)),
-            (Quests.League.EinharMissionComplete, nameof(Quests.League.EinharMissionComplete)),
-            (Quests.League.MenagerieUnlocked, nameof(Quests.League.MenagerieUnlocked)),
-            (Quests.League.VisitedMenagerie, nameof(Quests.League.VisitedMenagerie)),
-            (Quests.League.EinharUsedBloodAltar, nameof(Quests.League.EinharUsedBloodAltar)),
-        ];
-
-        var toClear = einharFlags
-            .Where(f => conn.Character.LeagueQuestFlags.Contains(f.Flag))
-            .ToList();
-
-        var p = PlayerOf(conn);
-        if (toClear.Count == 0)
-        {
-            await p.Tell("[Anima] No Einhar intro quest flags are currently set on this character.");
-            return;
-        }
-
-        await WorldOf(conn).SetLeagueQuestFlagsAsync(toClear.Select(f => f.Flag).ToList(), on: false);
-        string names = string.Join(", ", toClear.Select(f => f.Name));
-        await p.Tell($"[Anima] Cleared Einhar quest flags: {names}. Enter an Act 2+ zone (new instance) to re-run the first Einhar encounter.");
-    }
-
     public static string GetPreferredTab(string characterName, AnimaSettings settings)
     {
         lock (TabLock)

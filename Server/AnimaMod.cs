@@ -54,9 +54,6 @@ public sealed class AnimaMod : IMod, IDisposable
                     case "beast_orb":
                         await BeastOrbs.HandleBeastOrbCommandAsync(conn, rest, mod);
                         return;
-                    case "reset_einhar":
-                        await BeastOrbs.HandleResetEinharCommandAsync(conn);
-                        return;
                     default:
                         await PlayerOf(conn).Tell($"[Anima] Unknown command \"{args[0]}\". Run /anima to list available commands.");
                         return;
@@ -70,7 +67,6 @@ public sealed class AnimaMod : IMod, IDisposable
             await p.Tell("  /anima harvest, /anima harvest_craft <key> — 3.13 Horticrafting");
             await p.Tell("  /anima beast_tab [name] — Beast Orb stash tab");
             await p.Tell("  /anima beast_orbs [count], /anima beast_orb <key|all> [count] — grant Beast Orbs (test)");
-            await p.Tell("  /anima reset_einhar — reset Einhar intro quest flags (test)");
         });
 
         mod.Log($"[anima] Loaded Anima League v{mod.Manifest.Version} (author: VitusVarian)");
