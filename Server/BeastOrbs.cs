@@ -132,62 +132,7 @@ public static class BeastOrbs
             await PlayerOf(conn).Tell(MenagerieDisabledMessage);
         });
 
-        // 2. Player-selectable normal/quad stash tab fallback name for LECE IStashAffinityService.
-        GameEvents.Command(owner, "anima_beast_tab",
-            "/anima_beast_tab [tab name] — show or set the target stash tab name for Beast Orbs", async (conn, args) =>
-        {
-            var player = PlayerOf(conn);
-            string key = player.Character;
-            string name = string.Join(" ", args).Trim();
-            if (name.Length == 0)
-            {
-                string current = GetPreferredTab(key, getSettings());
-                await player.Tell($"[Anima] Beast Orb stash tab: \"{current}\". Use /anima_beast_tab <name> to change it.");
-                return;
-            }
-            SetPreferredTab(key, name);
-            await player.Tell($"[Anima] Beast Orb stash tab set to \"{name}\". Ctrl+Click Beast Orbs will route there when LECE client routing is active.");
-        });
-
-        // 2b. Testing commands to grant Beast Orbs directly to inventory (overflows to ground if full).
-        GameEvents.Command(owner, "anima_beast_orbs",
-            "/anima_beast_orbs [count] — grant all 10 Beast Orbs to your inventory (testing)", async (conn, args) =>
-        {
-            int count = args.Length > 0 && int.TryParse(args[0], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
-            await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
-        });
-
-        GameEvents.Command(owner, "anima_beast_orb",
-            "/anima_beast_orb <name|all> [count] — grant a specific Beast Orb (quality, synth, cat, crab, spider, avian, imprint, split, meta, hinekora)", async (conn, args) =>
-        {
-            var player = PlayerOf(conn);
-            if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
-            {
-                string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
-                await player.Tell($"[Anima] Usage: /anima_beast_orb <all|{keys}> [count]");
-                return;
-            }
-            string query = args[0].Trim();
-            int count = args.Length > 1 && int.TryParse(args[1], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
-            if (query.Equals("all", StringComparison.OrdinalIgnoreCase))
-            {
-                await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
-                return;
-            }
-            var matches = OrbDefinitions
-                .Where(d => d.ShortKey.Equals(query, StringComparison.OrdinalIgnoreCase)
-                    || d.ShortKey.Contains(query, StringComparison.OrdinalIgnoreCase)
-                    || d.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-                    || d.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-            if (matches.Length == 0)
-            {
-                string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
-                await player.Tell($"[Anima] Unknown Beast Orb \"{query}\". Valid keys: {keys}");
-                return;
-            }
-            await GrantOrbsAsync(conn, matches, count, mod);
-        });
+        // Beast Orb commands are routed through /anima beast_tab, /anima beast_orbs, and /anima beast_orb in AnimaMod.cs.
 
         // 3. Bounce anyone who somehow enters Menagerie_Hub and prune Bestiary capture list.
         GameEvents.PlayerEntered.Add(owner, async player =>
@@ -293,6 +238,58 @@ public static class BeastOrbs
         }
 
         mod.Log($"[anima] Registered {registered} Beast Orb ItemCatalog overlays.");
+    }
+
+    public static async Task HandleBeastTabCommandAsync(Player conn, string[] args, AnimaSettings settings)
+    {
+        var player = PlayerOf(conn);
+        string key = player.Character;
+        string name = string.Join(" ", args).Trim();
+        if (name.Length == 0)
+        {
+            string current = GetPreferredTab(key, settings);
+            await player.Tell($"[Anima] Beast Orb stash tab: \"{current}\". Use /anima beast_tab <name> to change it.");
+            return;
+        }
+        SetPreferredTab(key, name);
+        await player.Tell($"[Anima] Beast Orb stash tab set to \"{name}\". Ctrl+Click Beast Orbs will route there when LECE client routing is active.");
+    }
+
+    public static async Task HandleBeastOrbsCommandAsync(Player conn, string[] args, IModContext mod)
+    {
+        int count = args.Length > 0 && int.TryParse(args[0], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
+        await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
+    }
+
+    public static async Task HandleBeastOrbCommandAsync(Player conn, string[] args, IModContext mod)
+    {
+        var player = PlayerOf(conn);
+        if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
+        {
+            string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
+            await player.Tell($"[Anima] Usage: /anima beast_orb <all|{keys}> [count]");
+            return;
+        }
+        string query = args[0].Trim();
+        int count = args.Length > 1 && int.TryParse(args[1], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;
+        if (query.Equals("all", StringComparison.OrdinalIgnoreCase))
+        {
+            await GrantOrbsAsync(conn, OrbDefinitions, count, mod);
+            return;
+        }
+        var matches = OrbDefinitions
+            .Where(d => d.ShortKey.Equals(query, StringComparison.OrdinalIgnoreCase)
+                || d.ShortKey.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || d.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || d.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (matches.Length == 0)
+        {
+            string keys = string.Join(", ", OrbDefinitions.Select(d => d.ShortKey));
+            await player.Tell($"[Anima] Unknown Beast Orb \"{query}\". Valid keys: {keys}");
+            return;
+        }
+        await GrantOrbsAsync(conn, matches, count, mod);
     }
 
     public static string GetPreferredTab(string characterName, AnimaSettings settings)

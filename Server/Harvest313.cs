@@ -88,34 +88,35 @@ public static class Harvest313
     {
         // Note: LeagueRank 0 interception lives in Leagues/Anima/Source/AnimaLeague.cs so it runs before
         // HarvestModule (ModuleRank 1). We also register a chat command suite for inspection and direct testing.
-        GameEvents.Command(owner, "anima_harvest", "/anima_harvest — list 3.13 Horticrafting Station recipes & Lifeforce costs", (conn, _) =>
-        {
-            double mult = getSettings().HarvestCostMultiplier;
-            var p = PlayerOf(conn);
-            p.Tell($"[Anima Harvest 3.13] {Recipes.Count} classic crafts (cost x{mult:0.##}):");
-            foreach (var r in Recipes)
-            {
-                string costStr = string.Join(", ", r.Costs.Select(c =>
-                    $"{Math.Max(1, (int)Math.Round(c.BaseCost * mult))} {ShortName(c.CurrencyId)}"));
-                p.Tell($"  • {r.Key}: {r.Label} [{costStr}]");
-            }
-            return Task.CompletedTask;
-        });
-
-        GameEvents.Command(owner, "anima_harvest_craft", "/anima_harvest_craft <recipeKey> — run a 3.13 Harvest craft on the item in your Horticrafting slot", async (conn, args) =>
-        {
-            var p = PlayerOf(conn);
-            string key = string.Join(' ', args).Trim();
-            if (!ByKey.TryGetValue(key, out var recipe))
-            {
-                await p.Tell($"[Anima Harvest 3.13] Unknown recipe '{key}'. Use /anima_harvest to list keys.");
-                return;
-            }
-            var (ok, message) = await ExecuteOnSlotAsync(conn, recipe, getSettings().HarvestCostMultiplier, sendPacketReply: false, mod);
-            await p.Tell($"[Anima Harvest 3.13] {(ok ? "Success" : "Refused")}: {message}");
-        });
-
+        // Harvest 3.13 commands are routed through /anima harvest and /anima harvest_craft in AnimaMod.cs.
         mod.Log($"[anima] Harvest313 registered ({Recipes.Count} classic 3.13 recipes ready; native 0x274 intercepted at LeagueRank 0)");
+    }
+
+    public static Task HandleHarvestListCommandAsync(Player conn, AnimaSettings settings)
+    {
+        double mult = settings.HarvestCostMultiplier;
+        var p = PlayerOf(conn);
+        p.Tell($"[Anima Harvest 3.13] {Recipes.Count} classic crafts (cost x{mult:0.##}):");
+        foreach (var r in Recipes)
+        {
+            string costStr = string.Join(", ", r.Costs.Select(c =>
+                $"{Math.Max(1, (int)Math.Round(c.BaseCost * mult))} {ShortName(c.CurrencyId)}"));
+            p.Tell($"  • {r.Key}: {r.Label} [{costStr}]");
+        }
+        return Task.CompletedTask;
+    }
+
+    public static async Task HandleHarvestCraftCommandAsync(Player conn, string[] args, AnimaSettings settings, IModContext mod)
+    {
+        var p = PlayerOf(conn);
+        string key = string.Join(' ', args).Trim();
+        if (!ByKey.TryGetValue(key, out var recipe))
+        {
+            await p.Tell($"[Anima Harvest 3.13] Unknown recipe '{key}'. Use /anima harvest to list keys.");
+            return;
+        }
+        var (ok, message) = await ExecuteOnSlotAsync(conn, recipe, settings.HarvestCostMultiplier, sendPacketReply: false, mod);
+        await p.Tell($"[Anima Harvest 3.13] {(ok ? "Success" : "Refused")}: {message}");
     }
 
     public static async Task<(bool Ok, string Message)> ExecuteOnSlotAsync(

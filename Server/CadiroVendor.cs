@@ -129,22 +129,21 @@ public static class CadiroVendor
             return true;
         });
 
-        // Chat commands remain available for fast filtering & quick command purchase.
-        GameEvents.Command(owner, "tattoos", "/tattoos [search] — browse Cadiro's Tattoo stock & gold prices", async (conn, args) =>
-        {
-            await ShowTattooCatalogSummaryAsync(conn, getSettings(), mod, args.Length > 0 ? string.Join(' ', args) : null);
-        });
+        // Tattoo browsing & quick purchase commands are routed through /anima tattoos and /anima buy_tattoo in AnimaMod.cs.
+    }
 
-        GameEvents.Command(owner, "buy_tattoo", "/buy_tattoo <exact tattoo name> — buy a Tattoo from Cadiro for gold", async (conn, args) =>
+    public static Task HandleTattoosCommandAsync(Player conn, string[] args, AnimaSettings settings, IModContext mod) =>
+        ShowTattooCatalogSummaryAsync(conn, settings, mod, args.Length > 0 ? string.Join(' ', args) : null);
+
+    public static async Task HandleBuyTattooCommandAsync(Player conn, string[] args, AnimaSettings settings, IModContext mod)
+    {
+        string query = string.Join(' ', args).Trim();
+        if (string.IsNullOrEmpty(query))
         {
-            string query = string.Join(' ', args).Trim();
-            if (string.IsNullOrEmpty(query))
-            {
-                await PlayerOf(conn).Tell("[Cadiro] Usage: /buy_tattoo <tattoo name>");
-                return;
-            }
-            await BuyTattooAsync(conn, query, getSettings(), mod);
-        });
+            await PlayerOf(conn).Tell("[Cadiro] Usage: /anima buy_tattoo <tattoo name>");
+            return;
+        }
+        await BuyTattooAsync(conn, query, settings, mod);
     }
 
     public static bool IsEligibleTattoo(string name)

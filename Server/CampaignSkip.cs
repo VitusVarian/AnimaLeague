@@ -109,32 +109,31 @@ public static class CampaignSkip
         {
             var progress = player.Character.MainAscendancy;
             if (progress is { Selection: null, EarnedPoints: > 0 })
-                await PlayerOf(player).Tell($"[Anima] You have {progress.EarnedPoints} Ascendancy point(s) ready — use /ascend here in your hideout to choose your Ascendancy class.");
+                await PlayerOf(player).Tell($"[Anima] You have {progress.EarnedPoints} Ascendancy point(s) ready — use /anima ascend here in your hideout to choose your Ascendancy class.");
         });
+    }
 
-        // Open the native Ascendancy Class Selector (S->C 0x007b kind 0x0a) in the hideout.
-        // Progression.cs accepts C->S 0x0039 in a hideout when LeagueRules.AscendancyChoiceInHideout is true.
-        GameEvents.Command(owner, "ascend", "/ascend — open the Ascendancy class selector in your hideout (first choice only)", async (conn, _) =>
+    /// <summary>Open the native Ascendancy Class Selector (S->C 0x007b kind 0x0a) in the hideout.</summary>
+    public static async Task HandleAscendCommandAsync(Player conn)
+    {
+        var p = PlayerOf(conn);
+        if (HideoutCatalog.ByArea(conn.Layout.Hash) is null)
         {
-            var p = PlayerOf(conn);
-            if (HideoutCatalog.ByArea(conn.Layout.Hash) is null)
-            {
-                await p.Tell("[Anima] Go to your hideout first, then run /ascend to choose your Ascendancy class.");
-                return;
-            }
-            var progress = conn.Character.MainAscendancy;
-            if (progress.Selection is { } current)
-            {
-                await p.Tell($"[Anima] You have already chosen {current.Id}. To change Ascendancy class, use the Altar of Ascendancy in the Labyrinth.");
-                return;
-            }
-            if (progress.EarnedPoints <= 0)
-            {
-                await p.Tell("[Anima] You have no earned Ascendancy points yet.");
-                return;
-            }
-            await Send(conn, InstanceWaypoints.OpenUi(InstanceWaypoints.AscendancySelectUi), "0x007b Anima /ascend class selector");
-        });
+            await p.Tell("[Anima] Go to your hideout first, then run /anima ascend to choose your Ascendancy class.");
+            return;
+        }
+        var progress = conn.Character.MainAscendancy;
+        if (progress.Selection is { } current)
+        {
+            await p.Tell($"[Anima] You have already chosen {current.Id}. To change Ascendancy class, use the Altar of Ascendancy in the Labyrinth.");
+            return;
+        }
+        if (progress.EarnedPoints <= 0)
+        {
+            await p.Tell("[Anima] You have no earned Ascendancy points yet.");
+            return;
+        }
+        await Send(conn, InstanceWaypoints.OpenUi(InstanceWaypoints.AscendancySelectUi), "0x007b Anima /anima ascend class selector");
     }
 
     static async Task EnsureHideoutStationUnlocksAsync(Player player)
