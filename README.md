@@ -10,15 +10,38 @@ A custom league mod for [LocalExile](https://github.com/LocalExile/LocalExile) (
 - **Coexisting Mods:** `crucible` (listed in `Leagues/Anima/league.json`), `necropolis` (`leagues: "all"`)
 - **Base Game Constraint:** PoE `3.29.3c` only (no 3.30 content)
 
+---
+
 ## Core Features
 
 ### Campaign Skip
 New characters spawn at **Level 65** in **Karui Shores** (`2_11_endgame_town`) with:
 - `-60%` Kitava resistance penalty applied (`a5q6`, `a10q3`, `EndGameAvailable`)
-- **88 passive skill points**, **20 refund points**, and **8 ascendancy points** (Uber Lab completed)
+- **88 passive skill points**, **20 refund points**, and **8 ascendancy points** (Uber Lab completed; use `/anima ascend` in your hideout for your first Ascendancy choice — **Luminary** is blocked)
 - All campaign waypoints + Karui Shores, all **Pantheons & soul upgrades**, and all **Crafting Bench recipes** unlocked
 - Max-rolled equipped starter gear: **Goldrim**, **Tabula Rasa** (6W linked), **Seven-League Step**, **2× Le Heup of All**
 - Starter inventory: **4× Tier 1 maps** (`MapKeyTier1`, 3.29 map set), plus **10×** Orb of Alchemy, Orb of Chance, Orb of Transmutation, Scroll of Wisdom, and Portal Scroll
+
+### Einhar Bestiary Orb Rework
+The **Menagerie** and **Blood Altar** are disabled in Anima League:
+- `/menagerie` and the World-panel Menagerie pin (`C→S 0x017b`) are blocked **on click** at `LeagueRank 0` (before `BestiaryModule`) with a chat message explaining that beast crafts are itemized as orbs.
+- Einhar missions still spawn in maps and complete in-map without requiring a Menagerie visit or granting `MenagerieUnlocked` (409).
+- Captured beasts sent to `Bestiary/CapturedBeasts` are auto-pruned as an interim workaround for [LocalExile#2839](https://github.com/LocalExile/LocalExile/issues/2839).
+- Capturing any of **10 curated normal map red beasts** drops a directly right-click usable **Beast Crafting Orb** at the capture location, featuring original dark-fantasy sculpted reliquary artwork (`78×78` RGBA8 `.dds` + `.dds.header`, zero live game assets).
+- Wildwood **The Black Mórrigan** (`GullGoliath_`) keeps dropping *That Which Was Taken*; map Bestiary **Black Mórrigan** (`GullGoliathBestiary_`) drops the **3-Way Split Orb**.
+
+| Short Key | Beast Orb | Red Beast (`MonsterVarieties.Id`) | Effect |
+|---|---|---|---|
+| `quality` | **Beast Orb of Ruined Tempering** | *Craicic Vassal* (`ParasiticSquidBestiary`) | Corrupt an armour or weapon to 30% quality |
+| `synth` | **Beast Orb of Shifting Synthesis** | *Vivid Watcher* (`HarvestSquidT3MemoryLine_`) | Reroll a Synthesis implicit on a Synthesised unique |
+| `cat` | **Beast Orb of the Cat** | *Farric Tiger Alpha* (`TigerBestiary`) | Add Level 30 Aspect of the Cat (Suffix) |
+| `crab` | **Beast Orb of the Crab** | *Craicic Savage Crab* (`CrabParasiteLargeBestiary_`) | Add Level 30 Aspect of the Crab (Suffix) |
+| `spider` | **Beast Orb of the Spider** | *Fenumal Hybrid Arachnid* (`SpiderPlatedBestiary`) | Add Level 30 Aspect of the Spider (Suffix) |
+| `avian` | **Beast Orb of the Avian** | *Saqawine Rhex* (`MarakethBirdBestiary`) | Add Level 30 Aspect of the Avian (Suffix) |
+| `imprint` | **Beast Orb of Memory** | *Craicic Maw* (`FrogBestiary`) | Create a bound `CurrencyImprint` of a Magic item |
+| `split` | **Beast Orb of Threefold Division** | Map Bestiary *Black Mórrigan* (`GullGoliathBestiary_`) | Split a non-unique, non-split item 3 ways (all 3 tagged `Split`) |
+| `meta` | **Beast Orb of Forbidden Craft** | *Wild Bristle Matron* (`HarvestBeastT3MemoryLine_`) | Add a random eligible crafted Meta-modifier (Magic/Rare) |
+| `hinekora` | **Beast Orb of Frost Sight** | *Farric Frost Hellion Alpha* (`HellionBestiary2`) | Apply Hinekora's Lock foresight to a Magic item |
 
 ### Crafting & Economy
 - **Classic 3.13 Harvest + Lifeforce:** Augment / Remove / Remove-non-Add / Reforge Keep Prefixes & Suffixes / More Likely / Fracture (1/3 & 1/5) / Synthesise / Lucky Prefix & Suffix Divine values inside the native Horticrafting Station (works on influenced items, uses Lifeforce + Sacred Lifeforce + Crystallised Rancour).
@@ -33,11 +56,11 @@ New characters spawn at **Level 65** in **Karui Shores** (`2_11_endgame_town`) w
 ### Magic Finding & Drop Routing
 - **Legacy IIQ gear & Item Quantity Support gem:** Exclusive drop pool on **Eater of Worlds** & **Searing Exarch**.
 - **Currency IIR Scaling:** Logarithmic diminishing-returns curve (`picks = 1 + 0.834 * ln(1 + IIR / 100)` → **`1000% IIR ≈ 3.0×` Divine Orb chance**).
-- **Dedicated `Anima` Bases:** Legacy/lost-modifier drops (including legacy Incursion mods) use LECE-appended `"Anima <Base>"` `BaseItemTypes` so loot filters match them **unidentified**.
+- **Dedicated `Anima` Bases:** Legacy/lost-modifier drops (including legacy Incursion mods) use LECE-appended `"Anima <Base>"` `BaseItemTypes` so loot filters match them **unidentified** *(temporarily disabled while an upstream `ArmourTypes` PR is pending)*.
 - **Legacy Uniques & Relocations:**
   - **The Adorned:** Replaced with **`50%–150%`** range (same recipe)
   - **Legacy 3.10 Shaper's Touch:** `5%` drop from **Uber Elder**
-  - **That Which Was Taken:** **The Black Morrigan** (Viridian Wildwood)
+  - **That Which Was Taken:** Viridian Wildwood **The Black Mórrigan** (`GullGoliath_`)
   - **Aura Effect Medium Cluster Jewels** (current 3.29 notables only): **Delirium**
   - **Legacy Aura Effect (amulets only):** **Blight**
   - **Delve Fossils & Resonators + Legacy Delve mods:** **Einhar / Bestiary**
@@ -53,35 +76,58 @@ New characters spawn at **Level 65** in **Karui Shores** (`2_11_endgame_town`) w
 ### Removed Core Modules (10)
 `Betrayal`, `Deepwater`, `Delve`, `Expedition` (no Expedition currencies or Rog), `Heist`, `HeistCache`, `Mercenary`, `Sanctum`, `Settlers` (Recombinator re-hosted by Anima), `Ultimatum`.
 
-## Chat Commands
+---
+
+## Commands
+
+All mod commands are grouped under `/anima`:
 
 | Command | Description |
 |---|---|
-| `/anima` | Show active Anima League rules and current tuning values. |
-| `/tattoos [filter]` | Browse Cadiro's eligible Tattoo stock & gold prices. |
-| `/buy_tattoo <name>` | Purchase a Tattoo from Cadiro for gold. |
-| `/anima_harvest` | List Anima 3.13 Horticrafting Station crafts and scaled Lifeforce costs. |
-| `/anima_harvest_craft <recipeKey>` | Run a 3.13 Harvest craft directly on the item in your Horticrafting slot. |
+| `/anima` | Show Anima League version and list all commands. |
+| `/anima ascend` | Open the Ascendancy class selector in your hideout (first choice only). |
+| `/anima tattoos [search]` | Browse Cadiro's eligible Tattoo stock & gold prices. |
+| `/anima buy_tattoo <name>` | Purchase a Tattoo from Cadiro for gold. |
+| `/anima harvest` | List Anima 3.13 Horticrafting Station crafts and scaled Lifeforce costs. |
+| `/anima harvest_craft <key>` | Run a 3.13 Harvest craft directly on the item in your Horticrafting slot. |
+| `/anima beast_tab [name]` | Show or set the preferred Beast Orb stash tab name. |
+| `/anima beast_orbs [count]` | Grant all 10 Beast Orbs to your inventory (testing, `1–10`). |
+| `/anima beast_orb <key\|all> [count]` | Grant a specific Beast Orb by key/name substring (testing, `1–10`). |
 
-## Building & Validating
+*(PoE's `/menagerie` command is also intercepted and blocked in Anima League.)*
+
+---
+
+## Tracked Upstream Issues & Temporary Guards
+
+- [LocalExile#2839](https://github.com/LocalExile/LocalExile/issues/2839) — General Bestiary capture/Menagerie hooks (interim: `LeagueRank 0` packet block + `Bestiary/CapturedBeasts` auto-prune).
+- [LocalExile-ClientExtender#158](https://github.com/LocalExile/LocalExile-ClientExtender/issues/158) — `FragmentStashTabLayout` / Allflame sub-tab routing for custom currencies.
+- [LocalExile-ClientExtender#159](https://github.com/LocalExile/LocalExile-ClientExtender/issues/159) — `IStashAffinityService.RegisterRoute` crash on live `3.29.3c` after `0x00e1` → `0x00bf` (client route temporarily disabled in `Client/AnimaClientMod.cs`).
+- Custom `Anima*` `BaseItemTypes` are temporarily disabled in `Server/AnimaDrops.cs` (`5867bcf`) and `client-assets/patches/anima.datpatch.json` (`16c26cc`) pending an upstream `ArmourTypes` PR.
+
+---
+
+## Building, Validating & Deploying
 
 Build both the server half and LECE client half into `./out/`:
 
-```bash
+```powershell
 # Server half (+ copies mod.json, settings.json, Leagues/, sql/, client-assets/)
-dotnet build Server/AnimaLeague.csproj \
-  -p:LocalExileRoot=/path/to/LocalExile \
-  -p:ModReleaseOutput=./out/ \
+dotnet build Server/AnimaLeague.csproj `
+  -p:LocalExileRoot=C:\Users\xgciv\LocalExile `
+  -p:ModReleaseOutput=./out/ `
   -p:Precompile=false
 
-# Client half (minimal LECE IClientMod entry point)
-dotnet build Client/AnimaLeague.Client.csproj \
-  -p:LeceSdkDir=/path/to/LocalExile-ClientExtender/src/LocalExile.Client.Sdk \
+# Client half (LECE IClientMod)
+dotnet build Client/AnimaLeague.Client.csproj `
+  -p:LeceSdkDir=C:\Users\xgciv\LocalExile-ClientExtender\src\LocalExile.Client.Sdk `
   -p:ModReleaseOutput=./out/
 
-# Validate the built package and anima.datpatch.json
+# Validate the combined package & anima.datpatch.json
 nativemods validate ./out
+
+# Deploy both server and client halves + rebuild .merged-cache
+nativemods deploy ./out --target C:\Users\xgciv\LocalExile
 ```
 
-> **Note:** When copying `./out/` into your LocalExile `Mods/Binaries/animaleague/` directory, skip any transitively copied `GameServer.Data.*` / `GameServer.Storage.*` files if present. Installing, enabling, or disabling this mod requires a **Gateway restart** because `Leagues/` and `sql/updates/world/` are applied at server startup.
-
+> **Note:** When copying `./out/` into `Mods/Binaries/animaleague/` manually, skip any transitively copied `GameServer.Data.*` / `GameServer.Storage.*` files. Restart **Gateway** (`scripts\dev\live.ps1 -Only Gateway`) whenever `Leagues/`, `sql/updates/world/`, `mod.json`, or `datPatches` change. Always launch the PoE client through `scripts\dev\live.ps1`.
