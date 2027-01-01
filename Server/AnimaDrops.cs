@@ -376,6 +376,10 @@ public static class AnimaDrops
         ItemCatalog catalog, DropRoll drops, string animaModBaseSuffix, string fallbackBaseId,
         string[] legacyModPool, Random rng)
     {
+        // TEMP: disabled while upstream PR fixes custom Anima BaseItemType crash during Beast Orb testing.
+        return;
+
+        #pragma warning disable CS0162
         // Prefer LECE-appended "Anima <Base>" BaseItemType if present; fall back to stock base with CustomName marker.
         var animaBase = catalog.All.FirstOrDefault(t =>
             t.Id.Contains(animaModBaseSuffix, StringComparison.OrdinalIgnoreCase));
