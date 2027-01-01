@@ -215,6 +215,22 @@
       "unit": "%",
       "label": "Incursion/Breach Catalyst drop chance",
       "description": "Chance on Incursion or Breach drops to include relocated Catalysts."
+    },
+    "beastOrbDropChancePct": {
+      "type": "number",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 5.0,
+      "unit": "%",
+      "label": "Beast Orb drop chance",
+      "description": "Chance for each of the 10 curated normal map red beasts to drop its itemized Beast Crafting Orb on capture."
+    },
+    "beastOrbStashTab": {
+      "type": "string",
+      "default": "Beasts",
+      "label": "Beast Orb stash tab name",
+      "description": "Default normal/quad stash tab name for Ctrl+Click Beast Orb affinity routing (fallback while Fragment Allflame sub-tab routing is unavailable). Override per character with /anima_beast_tab."
     }
   }
 }

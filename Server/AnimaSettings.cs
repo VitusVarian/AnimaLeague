@@ -24,5 +24,7 @@ public sealed record AnimaSettings(
     double BestiaryFossilDropChancePct = 35.0,
     double DeliriumAuraClusterChancePct = 15.0,
     double IncursionRuneDropChancePct = 25.0,
-    double CatalystDropChancePct = 20.0
+    double CatalystDropChancePct = 20.0,
+    double BeastOrbDropChancePct = 100.0,
+    string BeastOrbStashTab = "Beasts"
 );

@@ -195,8 +195,8 @@ public static class AnimaDrops
                 if (shapers is not null) drops.Made.Add(shapers);
             }
 
-            // 2. Viridian Wildwood: The Black Morrigan (GullGoliath_) -> That Which Was Taken
-            if (vid.Contains("GullGoliath_", StringComparison.OrdinalIgnoreCase)
+            // 2. Viridian Wildwood: The Black Morrigan (GullGoliath_ only; map Bestiary GullGoliathBestiary_ drops 3-Way Split Orb in BeastOrbs.cs)
+            if (string.Equals(vid, BeastOrbs.WildwoodMorriganVarietyId, StringComparison.OrdinalIgnoreCase)
                 && RollPct(rng, settings.BlackMorriganTwwtChancePct))
             {
                 var twwt = UniquesFor(drops.Player).Create("That Which Was Taken", rng);

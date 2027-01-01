@@ -1,8 +1,102 @@
 {
   "schemaVersion": 1,
   "modId": "animaleague",
-  "description": "LECE 3.29.3c data patches for Anima League: dedicated Anima BaseItemTypes (filterable while unidentified) for lost/legacy modifiers, Sentinel amulet aura effect, legacy Incursion bases, and classic 3.13 HarvestCraftOptions recipes (LifeforceType: 1=Wild, 2=Vivid, 3=Primal).",
+  "description": "LECE 3.29.3c data patches for Anima League: dedicated Anima BaseItemTypes (filterable while unidentified) for lost/legacy modifiers, Sentinel amulet aura effect, legacy Incursion bases, 10 itemized Bestiary Crafting Orbs, and classic 3.13 HarvestCraftOptions recipes (LifeforceType: 1=Wild, 2=Vivid, 3=Primal).",
   "tables": {
+    "ItemVisualIdentity": {
+      "append": [
+        {
+          "key": "BeastOrbCorrupt30Quality_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbCorrupt30Quality",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbCorrupt30Quality.dds",
+            "HASH16": 60000
+          }
+        },
+        {
+          "key": "BeastOrbRerollSynth_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbRerollSynth",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbRerollSynth.dds",
+            "HASH16": 60001
+          }
+        },
+        {
+          "key": "BeastOrbAspectCat_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbAspectCat",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbAspectCat.dds",
+            "HASH16": 60003
+          }
+        },
+        {
+          "key": "BeastOrbAspectCrab_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbAspectCrab",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbAspectCrab.dds",
+            "HASH16": 60004
+          }
+        },
+        {
+          "key": "BeastOrbAspectSpider_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbAspectSpider",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbAspectSpider.dds",
+            "HASH16": 60005
+          }
+        },
+        {
+          "key": "BeastOrbAspectAvian_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbAspectAvian",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbAspectAvian.dds",
+            "HASH16": 60006
+          }
+        },
+        {
+          "key": "BeastOrbImprintMagic_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbImprintMagic",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbImprintMagic.dds",
+            "HASH16": 60007
+          }
+        },
+        {
+          "key": "BeastOrbSplitThreeWay_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbSplitThreeWay",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbSplitThreeWay.dds",
+            "HASH16": 60009
+          }
+        },
+        {
+          "key": "BeastOrbAddMetaMod_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbAddMetaMod",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbAddMetaMod.dds",
+            "HASH16": 60010
+          }
+        },
+        {
+          "key": "BeastOrbHinekoraMagic_visual",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "Mods/animaleague/BeastOrbHinekoraMagic",
+            "DDSFile": "Art/2DItems/Currency/Mods/animaleague/BeastOrbHinekoraMagic.dds",
+            "HASH16": 60011
+          }
+        }
+      ]
+    },
     "BaseItemTypes": {
       "append": [
         {
@@ -75,6 +169,210 @@
           "fields": {
             "Id": "Metadata/Items/Flasks/Mods/animaleague/AnimaFlask",
             "Name": "Anima Quicksilver Flask"
+          }
+        },
+        {
+          "key": "BeastOrbCorrupt30Quality",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbCorrupt30Quality",
+            "Name": "Beast Orb of Ruined Tempering",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbCorrupt30Quality_visual"
+          }
+        },
+        {
+          "key": "BeastOrbRerollSynth",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbRerollSynth",
+            "Name": "Beast Orb of Shifting Synthesis",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbRerollSynth_visual"
+          }
+        },
+        {
+          "key": "BeastOrbAspectCat",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbAspectCat",
+            "Name": "Beast Orb of the Cat",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbAspectCat_visual"
+          }
+        },
+        {
+          "key": "BeastOrbAspectCrab",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbAspectCrab",
+            "Name": "Beast Orb of the Crab",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbAspectCrab_visual"
+          }
+        },
+        {
+          "key": "BeastOrbAspectSpider",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbAspectSpider",
+            "Name": "Beast Orb of the Spider",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbAspectSpider_visual"
+          }
+        },
+        {
+          "key": "BeastOrbAspectAvian",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbAspectAvian",
+            "Name": "Beast Orb of the Avian",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbAspectAvian_visual"
+          }
+        },
+        {
+          "key": "BeastOrbImprintMagic",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbImprintMagic",
+            "Name": "Beast Orb of Memory",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbImprintMagic_visual"
+          }
+        },
+        {
+          "key": "BeastOrbSplitThreeWay",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbSplitThreeWay",
+            "Name": "Beast Orb of Threefold Division",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbSplitThreeWay_visual"
+          }
+        },
+        {
+          "key": "BeastOrbAddMetaMod",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbAddMetaMod",
+            "Name": "Beast Orb of Forbidden Craft",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbAddMetaMod_visual"
+          }
+        },
+        {
+          "key": "BeastOrbHinekoraMagic",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbHinekoraMagic",
+            "Name": "Beast Orb of Frost Sight",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbHinekoraMagic_visual"
+          }
+        }
+      ]
+    },
+    "CurrencyItems": {
+      "append": [
+        {
+          "key": "BeastOrbCorrupt30Quality_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbCorrupt30Quality",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click an uncorrupted armour or weapon to apply it.",
+            "Description": "Corrupts an armour or weapon, setting its Quality to 30%"
+          }
+        },
+        {
+          "key": "BeastOrbRerollSynth_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbRerollSynth",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click an identified, uncorrupted Synthesised unique item.",
+            "Description": "Rerolls a Synthesis Implicit modifier on a Synthesised unique item"
+          }
+        },
+        {
+          "key": "BeastOrbAspectCat_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbAspectCat",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique item with an open suffix.",
+            "Description": "Adds Level 30 Aspect of the Cat (Suffix)"
+          }
+        },
+        {
+          "key": "BeastOrbAspectCrab_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbAspectCrab",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique item with an open suffix.",
+            "Description": "Adds Level 30 Aspect of the Crab (Suffix)"
+          }
+        },
+        {
+          "key": "BeastOrbAspectSpider_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbAspectSpider",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique item with an open suffix.",
+            "Description": "Adds Level 30 Aspect of the Spider (Suffix)"
+          }
+        },
+        {
+          "key": "BeastOrbAspectAvian_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbAspectAvian",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique item with an open suffix.",
+            "Description": "Adds Level 30 Aspect of the Avian (Suffix)"
+          }
+        },
+        {
+          "key": "BeastOrbImprintMagic_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbImprintMagic",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click an identified, uncorrupted magic item.",
+            "Description": "Creates an Imprint of a magic item that can restore its current state"
+          }
+        },
+        {
+          "key": "BeastOrbSplitThreeWay_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbSplitThreeWay",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique, uncorrupted, non-split item.",
+            "Description": "Splits an item into three, distributing its modifiers evenly. All three items gain the Split tag"
+          }
+        },
+        {
+          "key": "BeastOrbAddMetaMod_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbAddMetaMod",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a non-unique magic or rare item.",
+            "Description": "Adds a random eligible crafted Meta-modifier to a non-unique item"
+          }
+        },
+        {
+          "key": "BeastOrbHinekoraMagic_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:BeastOrbHinekoraMagic",
+            "StackSize": 10,
+            "CurrencyTab_StackSize": 5000,
+            "Directions": "Right click this item then left click a magic item.",
+            "Description": "Applies Hinekora's Lock foresight to a magic item"
           }
         }
       ]

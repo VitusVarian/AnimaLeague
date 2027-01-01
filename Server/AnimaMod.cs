@@ -16,6 +16,7 @@ public sealed class AnimaMod : IMod, IDisposable
         CraftingOverrides.Register(id, GetSettings, mod);
         Recombinator.Register(id, GetSettings, mod);
         Harvest313.Register(id, GetSettings, mod);
+        BeastOrbs.Register(id, GetSettings, mod);
         AnimaDrops.Register(id, GetSettings);
 
         GameEvents.Command(id, "anima", "/anima — show active Anima League rules and tuning settings", (conn, _) =>
