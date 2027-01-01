@@ -61,16 +61,12 @@ public sealed class AnimaMod : IMod, IDisposable
             }
 
             var p = PlayerOf(conn);
-            await p.Tell($"[Anima League v{mod.Manifest.Version}] Target: LE 0.10.0-beta / PoE 3.29.3c");
-            await p.Tell($"  • Gold auto-loot: {s.GoldAutoLootRadius:0} cells | IIR->Currency k={s.CurrencyIirLogCoefficient:0.###} (1000% IIR = {MagicFind.PreviewCurrencyPicks(1000, s.CurrencyIirLogCoefficient):0.00}x Divine)");
-            await p.Tell($"  • Volatile Vaal: {s.VolatileVaalMinPct}%–{s.VolatileVaalMaxPct}% ({s.VolatileVaalDestroyPct}% destroy) | Mist: {s.ReflectiveMistMinMultiplier:0.##}x–{s.ReflectiveMistMaxMultiplier:0.##}x");
-            await p.Tell($"  • Recombinator: gold-only x{s.RecombinatorGoldMultiplier:0.##} | Cadiro Tattoos: x{s.TattooGoldPriceMultiplier:0.##}");
-            await p.Tell("  • Commands:");
-            await p.Tell("    /anima ascend — open Ascendancy selector in hideout");
-            await p.Tell("    /anima tattoos [search], /anima buy_tattoo <name> — Cadiro Tattoo shop");
-            await p.Tell("    /anima harvest, /anima harvest_craft <key> — 3.13 Horticrafting");
-            await p.Tell("    /anima beast_tab [name] — Beast Orb stash tab");
-            await p.Tell("    /anima beast_orbs [count], /anima beast_orb <key|all> [count] — grant Beast Orbs (test)");
+            await p.Tell($"[Anima League v{mod.Manifest.Version}]");
+            await p.Tell("  /anima ascend — open Ascendancy selector in hideout");
+            await p.Tell("  /anima tattoos [search], /anima buy_tattoo <name> — Cadiro Tattoo shop");
+            await p.Tell("  /anima harvest, /anima harvest_craft <key> — 3.13 Horticrafting");
+            await p.Tell("  /anima beast_tab [name] — Beast Orb stash tab");
+            await p.Tell("  /anima beast_orbs [count], /anima beast_orb <key|all> [count] — grant Beast Orbs (test)");
         });
 
         mod.Log($"[anima] Loaded Anima League v{mod.Manifest.Version} (author: VitusVarian)");
