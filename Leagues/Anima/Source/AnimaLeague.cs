@@ -41,35 +41,11 @@ public sealed class AnimaLeague : League
     Dictionary<ushort, AnimaHarvestRow>? _animaCrafts;
     int? _luminaryRow;
 
-    const string MenagerieDisabledMessage =
-        "The Menagerie is disabled in Anima League. Capture red beasts in maps to drop itemized Beast Crafting Orbs.";
-
     public override void Load(IModuleContext league)
     {
         _animaCrafts = LoadAnimaHarvestRows();
         _luminaryRow = FindAscendancyRow("Luminary");
         league.Log($"[anima-league] LeagueRank 0 loaded ({_animaCrafts.Count} anima_* HarvestCraftOptions rows indexed, Luminary row={_luminaryRow?.ToString() ?? "not found"})");
-
-        // Block Menagerie travel at LeagueRank 0 (strictly before BestiaryModule) so it refuses on click without traveling.
-        GameEvents.Packet(InstanceWaypoints.VisitMenagerieId).Add(league.Manifest.Id, async (player, _) =>
-        {
-            await Program.Send(player,
-                InstanceChat.ChatLine(MenagerieDisabledMessage),
-                "Anima block Menagerie pin");
-            league.Log($"[anima-league] blocked 0x017b Menagerie travel for {player.Character.Name}");
-            return true;
-        });
-
-        GameEvents.Packet(InstanceItems.CommandId).Add(league.Manifest.Id, async (player, bytes) =>
-        {
-            if (InstanceItems.ReadCommand(bytes).Id != InstanceItems.WarpToMenagerieCommand)
-                return false;
-            await Program.Send(player,
-                InstanceChat.ChatLine(MenagerieDisabledMessage),
-                "Anima block /menagerie");
-            league.Log($"[anima-league] blocked /menagerie command for {player.Character.Name}");
-            return true;
-        });
 
         GameEvents.Packet(InstanceWaypoints.AscendancyChosenId).Add(league.Manifest.Id, async (player, bytes) =>
         {

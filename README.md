@@ -23,11 +23,12 @@ New characters spawn at **Level 65** in **Karui Shores** (`2_11_endgame_town`) w
 - Starter inventory: **4× Tier 1 maps** (`MapKeyTier1`, 3.29 map set), plus **10×** Orb of Alchemy, Orb of Chance, Orb of Transmutation, Scroll of Wisdom, and Portal Scroll
 
 ### Einhar Bestiary Orb Rework
-The **Menagerie** and **Blood Altar** are disabled in Anima League:
-- `/menagerie` and the World-panel Menagerie pin (`C→S 0x017b`) are blocked **on click** at `LeagueRank 0` (before `BestiaryModule`) with a chat message explaining that beast crafts are itemized as orbs.
-- Einhar missions still spawn in maps and complete in-map without requiring a Menagerie visit or granting `MenagerieUnlocked` (409).
-- Captured beasts sent to `Bestiary/CapturedBeasts` are auto-pruned as an interim workaround for [LocalExile#2839](https://github.com/LocalExile/LocalExile/issues/2839).
-- Capturing any of **10 curated normal map red beasts** drops a directly right-click usable **Beast Crafting Orb** at the capture location, featuring original dark-fantasy sculpted reliquary artwork (`78×78` RGBA8 `.dds` + `.dds.header`, zero live game assets).
+The **Menagerie** and **Blood Altar** are disabled in Anima League via LocalExile's native `GameEvents.MenagerieDisabled` and `GameEvents.BestiaryCapture` hooks ([LocalExile#2840](https://github.com/LocalExile/LocalExile/pull/2840)):
+- `/menagerie`, the World-panel Menagerie pin (`C→S 0x017b`), Einhar's `OpenMenageriePortal` dialogue option, and party travel (`0x0092`) are all blocked natively by `GameEvents.MenagerieDisabled`.
+- Einhar missions still spawn in maps and complete both `bestiary1` and `bestiary2` in-map without visiting the Menagerie or crafting at the Blood Altar.
+- `GameEvents.BestiaryCapture` sets `SuppressMenagerie = true` so captured beasts never enter the Menagerie store or trigger Menagerie-full notices.
+- Capturing any of **10 curated normal map red beasts** drops a directly right-click usable **Beast Crafting Orb** at the capture location (respecting `Copies` for duplicated captures), featuring original dark-fantasy sculpted reliquary artwork (`78×78` RGBA8 `.dds` + `.dds.header`, zero live game assets).
+- All 10 Beast Orbs have native slots in the **Fragment stash tab's Allflame sub-tab** (`FragmentStashTabLayout`, `Tab=4, Subtab=1, FirstSlotIndex=11..20`).
 - Wildwood **The Black Mórrigan** (`GullGoliath_`) keeps dropping *That Which Was Taken*; map Bestiary **Black Mórrigan** (`GullGoliathBestiary_`) drops the **3-Way Split Orb**.
 
 | Short Key | Beast Orb | Red Beast (`MonsterVarieties.Id`) | Effect |
@@ -56,7 +57,7 @@ The **Menagerie** and **Blood Altar** are disabled in Anima League:
 ### Magic Finding & Drop Routing
 - **Legacy IIQ gear & Item Quantity Support gem:** Exclusive drop pool on **Eater of Worlds** & **Searing Exarch**.
 - **Currency IIR Scaling:** Logarithmic diminishing-returns curve (`picks = 1 + 0.834 * ln(1 + IIR / 100)` → **`1000% IIR ≈ 3.0×` Divine Orb chance**).
-- **Dedicated `Anima` Bases:** Legacy/lost-modifier drops (including legacy Incursion mods) use LECE-appended `"Anima <Base>"` `BaseItemTypes` so loot filters match them **unidentified** *(temporarily disabled while an upstream `ArmourTypes` PR is pending)*.
+- **Dedicated `Anima` Bases:** Legacy/lost-modifier drops (including legacy Incursion mods) use LECE-appended `"Anima <Base>"` `BaseItemTypes` (with `ArmourTypes` and `Flasks` companion rows) so loot filters match them **unidentified**.
 - **Legacy Uniques & Relocations:**
   - **The Adorned:** Replaced with **`50%–150%`** range (same recipe)
   - **Legacy 3.10 Shaper's Touch:** `5%` drop from **Uber Elder**
@@ -90,20 +91,22 @@ All mod commands are grouped under `/anima`:
 | `/anima buy_tattoo <name>` | Purchase a Tattoo from Cadiro for gold. |
 | `/anima harvest` | List Anima 3.13 Horticrafting Station crafts and scaled Lifeforce costs. |
 | `/anima harvest_craft <key>` | Run a 3.13 Harvest craft directly on the item in your Horticrafting slot. |
-| `/anima beast_tab [name]` | Show or set the preferred Beast Orb stash tab name. |
 | `/anima beast_orbs [count]` | Grant all 10 Beast Orbs to your inventory (testing, `1–10`). |
 | `/anima beast_orb <key\|all> [count]` | Grant a specific Beast Orb by key/name substring (testing, `1–10`). |
 
-*(PoE's `/menagerie` command is also intercepted and blocked in Anima League.)*
+*(PoE's `/menagerie` command is blocked natively by `GameEvents.MenagerieDisabled`.)*
 
 ---
 
-## Tracked Upstream Issues & Temporary Guards
+## Tracked Upstream Issues
 
-- [LocalExile#2839](https://github.com/LocalExile/LocalExile/issues/2839) — General Bestiary capture/Menagerie hooks (interim: `LeagueRank 0` packet block + `Bestiary/CapturedBeasts` auto-prune).
-- [LocalExile-ClientExtender#158](https://github.com/LocalExile/LocalExile-ClientExtender/issues/158) — `FragmentStashTabLayout` / Allflame sub-tab routing for custom currencies.
-- [LocalExile-ClientExtender#159](https://github.com/LocalExile/LocalExile-ClientExtender/issues/159) — `IStashAffinityService.RegisterRoute` crash on live `3.29.3c` after `0x00e1` → `0x00bf` (client route temporarily disabled in `Client/AnimaClientMod.cs`).
-- Custom `Anima*` `BaseItemTypes` are temporarily disabled in `Server/AnimaDrops.cs` (`5867bcf`) and `client-assets/patches/anima.datpatch.json` (`16c26cc`) pending an upstream `ArmourTypes` PR.
+- [LocalExile#2847](https://github.com/LocalExile/LocalExile/issues/2847) — **Open**: client crash (`0xC0000005`, `rva=0x19E9172`) when wild beast-mod daemons summon.
+
+### Resolved & Adopted
+- [LocalExile#2839](https://github.com/LocalExile/LocalExile/issues/2839) / [#2840](https://github.com/LocalExile/LocalExile/pull/2840) — `GameEvents.BestiaryCapture` & `GameEvents.MenagerieDisabled` (all interim prunes, flag helpers, and duplicate packet blocks removed).
+- [LocalExile-ClientExtender#156](https://github.com/LocalExile/LocalExile-ClientExtender/pull/156) — `ArmourTypes` / `Flasks` / `WeaponTypes` / `ShieldTypes` companion table appends (custom `Anima*` `BaseItemTypes` re-enabled with companion rows).
+- [LocalExile-ClientExtender#158](https://github.com/LocalExile/LocalExile-ClientExtender/issues/158) / [#161](https://github.com/LocalExile/LocalExile-ClientExtender/pull/161) — `FragmentStashTabLayout` append support (10 Beast Orbs placed natively on `Tab=4, Subtab=1, FirstSlotIndex=11..20`).
+- [LocalExile-ClientExtender#159](https://github.com/LocalExile/LocalExile-ClientExtender/issues/159) / [#160](https://github.com/LocalExile/LocalExile-ClientExtender/pull/160) — Stash affinity raw allocator fix (legacy `IStashAffinityService.RegisterRoute` fallback removed from `Client/AnimaClientMod.cs`).
 
 ---
 

@@ -100,6 +100,78 @@
     "BaseItemTypes": {
       "append": [
         {
+          "key": "AnimaExplodeChest",
+          "cloneFromId": "Metadata/Items/Armours/BodyArmours/BodyStr15",
+          "fields": {
+            "Id": "Metadata/Items/Armours/BodyArmours/Mods/animaleague/AnimaExplodeChest",
+            "Name": "Anima Astral Plate"
+          }
+        },
+        {
+          "key": "AnimaTailwindElusiveBoots",
+          "cloneFromId": "Metadata/Items/Armours/Boots/BootsAtlas1",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Boots/Mods/animaleague/AnimaTailwindElusiveBoots",
+            "Name": "Anima Two-Toned Boots"
+          }
+        },
+        {
+          "key": "AnimaPhysTaken",
+          "cloneFromId": "Metadata/Items/Armours/Helmets/HelmetStr10",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Helmets/Mods/animaleague/AnimaPhysTaken",
+            "Name": "Anima Royal Burgonet"
+          }
+        },
+        {
+          "key": "AnimaAuraAmulet",
+          "cloneFromId": "Metadata/Items/Amulet/AmuletAtlas2",
+          "fields": {
+            "Id": "Metadata/Items/Amulets/Mods/animaleague/AnimaAuraAmulet",
+            "Name": "Anima Marble Amulet"
+          }
+        },
+        {
+          "key": "AnimaIncursion",
+          "cloneFromId": "Metadata/Items/Armours/Gloves/GlovesInt9",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Gloves/Mods/animaleague/AnimaIncursion",
+            "Name": "Anima Sorcerer Gloves"
+          }
+        },
+        {
+          "key": "AnimaDelve",
+          "cloneFromId": "Metadata/Items/Armours/Helmets/HelmetInt11",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Helmets/Mods/animaleague/AnimaDelve",
+            "Name": "Anima Hubris Circlet"
+          }
+        },
+        {
+          "key": "AnimaShaperElder",
+          "cloneFromId": "Metadata/Items/Amulets/Amulet7",
+          "fields": {
+            "Id": "Metadata/Items/Amulets/Mods/animaleague/AnimaShaperElder",
+            "Name": "Anima Onyx Amulet"
+          }
+        },
+        {
+          "key": "AnimaElevated",
+          "cloneFromId": "Metadata/Items/Armours/Boots/BootsStrDex8",
+          "fields": {
+            "Id": "Metadata/Items/Armours/Boots/Mods/animaleague/AnimaElevated",
+            "Name": "Anima Dragonscale Boots"
+          }
+        },
+        {
+          "key": "AnimaFlask",
+          "cloneFromId": "Metadata/Items/Flasks/FlaskUtility6",
+          "fields": {
+            "Id": "Metadata/Items/Flasks/Mods/animaleague/AnimaFlask",
+            "Name": "Anima Quicksilver Flask"
+          }
+        },
+        {
           "key": "BeastOrbCorrupt30Quality",
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
@@ -187,6 +259,63 @@
             "Id": "Metadata/Items/Currency/Mods/animaleague/BeastOrbHinekoraMagic",
             "Name": "Beast Orb of Frost Sight",
             "ItemVisualIdentity": "$ref:ItemVisualIdentity:BeastOrbHinekoraMagic_visual"
+          }
+        }
+      ]
+    },
+    "ArmourTypes": {
+      "append": [
+        {
+          "key": "AnimaExplodeChest_armour",
+          "cloneFromRow": 208,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaExplodeChest"
+          }
+        },
+        {
+          "key": "AnimaTailwindElusiveBoots_armour",
+          "cloneFromRow": 394,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaTailwindElusiveBoots"
+          }
+        },
+        {
+          "key": "AnimaPhysTaken_armour",
+          "cloneFromRow": 107,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaPhysTaken"
+          }
+        },
+        {
+          "key": "AnimaIncursion_armour",
+          "cloneFromRow": 437,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaIncursion"
+          }
+        },
+        {
+          "key": "AnimaDelve_armour",
+          "cloneFromRow": 135,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaDelve"
+          }
+        },
+        {
+          "key": "AnimaElevated_armour",
+          "cloneFromRow": 368,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaElevated"
+          }
+        }
+      ]
+    },
+    "Flasks": {
+      "append": [
+        {
+          "key": "AnimaFlask_flask",
+          "cloneFromRow": 38,
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:AnimaFlask"
           }
         }
       ]

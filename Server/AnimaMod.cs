@@ -45,9 +45,6 @@ public sealed class AnimaMod : IMod, IDisposable
                     case "harvest_craft":
                         await Harvest313.HandleHarvestCraftCommandAsync(conn, rest, s, mod);
                         return;
-                    case "beast_tab":
-                        await BeastOrbs.HandleBeastTabCommandAsync(conn, rest, s);
-                        return;
                     case "beast_orbs":
                         await BeastOrbs.HandleBeastOrbsCommandAsync(conn, rest, mod);
                         return;
@@ -65,7 +62,6 @@ public sealed class AnimaMod : IMod, IDisposable
             await p.Tell("  /anima ascend — open Ascendancy selector in hideout");
             await p.Tell("  /anima tattoos [search], /anima buy_tattoo <name> — Cadiro Tattoo shop");
             await p.Tell("  /anima harvest, /anima harvest_craft <key> — 3.13 Horticrafting");
-            await p.Tell("  /anima beast_tab [name] — Beast Orb stash tab");
             await p.Tell("  /anima beast_orbs [count], /anima beast_orb <key|all> [count] — grant Beast Orbs (test)");
         });
 

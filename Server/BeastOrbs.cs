@@ -1,18 +1,17 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using GameServer.Core.Protocol.Instance;
 
 /// <summary>
 /// Anima League Einhar Bestiary Orb Rework:
-/// - Disables the Menagerie &amp; Blood Altar (<c>/menagerie</c>, World-panel pin <c>0x017b</c>, Menagerie hub bounce).
-/// - Completes Einhar's intro mission chain in-map without granting <c>MenagerieUnlocked</c> (409).
-/// - Auto-prunes <c>Bestiary/CapturedBeasts</c> on account data so the Menagerie never hits capacity (interim workaround
-///   for LocalExile#2839).
+/// - Disables the Menagerie &amp; Blood Altar via <see cref="GameEvents.MenagerieDisabled"/> (blocks <c>/menagerie</c>,
+///   World-panel pin <c>0x017b</c>, Einhar's <c>OpenMenageriePortal</c> dialogue, and party travel <c>0x0092</c>,
+///   and completes <c>bestiary1</c>/<c>bestiary2</c> in-map without visiting the Menagerie or crafting at the
+///   Blood Altar).
+/// - Suppresses Menagerie storage and Menagerie-full notices via <see cref="GameEvents.BestiaryCapture"/>
+///   (<see cref="BestiaryCaptureContext.SuppressMenagerie"/>).
 /// - Drops 10 itemized, directly right-click usable Beast Crafting Orbs on the ground at the qualifying red beast's
-///   capture location.
+///   capture location (dedicated stash tab UI paused pending LocalExile-ClientExtender#166).
 /// - Distinguishes map Bestiary Black Mórrigan (<c>GullGoliathBestiary_</c>) from Viridian Wildwood The Black Mórrigan
 ///   (<c>GullGoliath_</c>, which keeps dropping That Which Was Taken in <see cref="AnimaDrops"/>).
-/// - Provides <c>/anima_beast_tab [name]</c> persisted under <c>data/mods/animaleague/beast-tabs.json</c>.
 /// </summary>
 public static class BeastOrbs
 {
@@ -30,7 +29,6 @@ public static class BeastOrbs
     public const string MapMorriganVarietyId = "Metadata/Monsters/LeagueAzmeri/GullGoliathBestiary_";
     public const string WildwoodMorriganVarietyId = "Metadata/Monsters/LeagueAzmeri/GullGoliath_";
 
-    const string BestiaryStorageKey = "Bestiary/CapturedBeasts";
     const string ImprintTypeId = "Metadata/Items/Currency/CurrencyImprint";
     const string ImprintIdKey = "Bestiary/ImprintId";
     const string MenagerieDisabledMessage =
@@ -104,40 +102,19 @@ public static class BeastOrbs
 
     static readonly HashSet<string> AllOrbIds = new(BeastToOrb.Values, StringComparer.Ordinal);
 
-    static readonly string TabConfigPath = Path.Combine("data", "mods", "animaleague", "beast-tabs.json");
-    static readonly Lock TabLock = new();
-    static Dictionary<string, string> PlayerTabs = LoadPlayerTabs();
-
     public static void Register(string owner, Func<AnimaSettings> getSettings, IModContext mod)
     {
         // 0. Register all 10 Beast Orbs in the server ItemCatalog so they exist alongside anima.datpatch.json.
         RegisterItemOverlays(owner, mod);
 
-        // 1. Block Menagerie travel (World-panel pin 0x017b and /menagerie command).
-        GameEvents.Packet(InstanceWaypoints.VisitMenagerieId).Add(owner, async (player, _) =>
-        {
-            await PlayerOf(player).Tell(MenagerieDisabledMessage);
-            return true;
-        });
+        // 1. Opt out of the Menagerie & Blood Altar natively via LocalExile's MenagerieDisabled hook.
+        //    This blocks World-panel pin (0x017b), /menagerie, Einhar's OpenMenageriePortal dialogue,
+        //    and party travel (0x0092), and completes bestiary1 & bestiary2 in-map on the final capture.
+        GameEvents.MenagerieDisabled.Add(owner, _ => true);
 
-        GameEvents.Packet(InstanceItems.CommandId).Add(owner, async (player, bytes) =>
-        {
-            if (InstanceItems.ReadCommand(bytes).Id != InstanceItems.WarpToMenagerieCommand) return false;
-            await PlayerOf(player).Tell(MenagerieDisabledMessage);
-            return true;
-        });
-
-        GameEvents.Command(owner, "menagerie", "/menagerie — disabled in Anima League (beasts drop orbs)", async (conn, _) =>
-        {
-            await PlayerOf(conn).Tell(MenagerieDisabledMessage);
-        });
-
-        // Beast Orb commands are routed through /anima beast_tab, /anima beast_orbs, and /anima beast_orb in AnimaMod.cs.
-
-        // 3. Bounce anyone who somehow enters Menagerie_Hub and prune Bestiary capture list.
+        // 2. Redirect anyone who was previously parked inside Menagerie_Hub before this league change.
         GameEvents.PlayerEntered.Add(owner, async player =>
         {
-            PruneCapturedBeasts(player);
             if (string.Equals(player.Layout.Id, WaypointCatalog.MenagerieHub, StringComparison.OrdinalIgnoreCase))
             {
                 await PlayerOf(player).Tell(MenagerieDisabledMessage);
@@ -151,48 +128,25 @@ public static class BeastOrbs
             }
         });
 
-        // 4. On qualifying red beast kill/capture: drop the corresponding Beast Orb at the capture location,
-        //    keep Einhar's mission flags complete in-map, and auto-prune captured beasts (interim workaround).
-        GameEvents.Kill.Add(owner, kill =>
+        // 3. Intercept every Bestiary capture: keep it out of the Menagerie store/notices, and drop the
+        //    corresponding Beast Crafting Orb at the capture position for our 10 curated red beasts.
+        GameEvents.BestiaryCapture.Add(owner, ctx =>
         {
-            string vid = kill.Monster.Variety?.Id ?? "";
-            if (vid.Length == 0) return;
+            ctx.SuppressMenagerie = true;
 
-            bool isBestiary = vid.Contains("Bestiary", StringComparison.OrdinalIgnoreCase)
-                || BeastToOrb.ContainsKey(vid);
-            if (!isBestiary) return;
-
-            var player = kill.Player;
-            var at = kill.At;
+            if (!BeastToOrb.TryGetValue(ctx.VarietyId, out string? orbId)) return;
             var settings = getSettings();
+            if (settings.BeastOrbDropChancePct <= 0) return;
+            if (settings.BeastOrbDropChancePct < 100.0 && Random.Shared.NextDouble() * 100.0 >= settings.BeastOrbDropChancePct)
+                return;
 
-            kill.Later(async () =>
-            {
-                // Prune BestiaryCaptures store after BestiaryEncounter.Killed credits it so the Menagerie never fills.
-                PruneCapturedBeasts(player);
-
-                // Ensure Einhar mission flags complete in-map without needing a Menagerie visit.
-                await EnsureEinharMissionFlags(player);
-
-                if (!BeastToOrb.TryGetValue(vid, out string? orbId)) return;
-                if (settings.BeastOrbDropChancePct <= 0) return;
-                if (settings.BeastOrbDropChancePct < 100.0 && Random.Shared.NextDouble() * 100.0 >= settings.BeastOrbDropChancePct)
-                    return;
-
-                var catalog = ItemsFor(player);
-                var orbType = catalog.ById(orbId);
-                if (orbType is null)
-                {
-                    mod.Log($"[anima] Beast Orb BaseItemType missing in catalog: {orbId}");
-                    return;
-                }
-
-                var orb = ItemCatalog.Create(orbType) with { StackSize = 1 };
-                await DropAtCell(player, orb, at);
-            });
+            var player = ctx.Player;
+            var at = ctx.Position;
+            int copies = Math.Max(1, ctx.Copies);
+            _ = DropBeastOrbAsync(player, orbId, at, copies, mod);
         });
 
-        // 5. Right-click currency application for all 10 Beast Orbs.
+        // 4. Right-click currency application for all 10 Beast Orbs.
         GameEvents.CurrencyUse.Add(owner, ctx =>
         {
             var catalog = ItemsFor(ctx.Player);
@@ -204,7 +158,28 @@ public static class BeastOrbs
             return Task.CompletedTask;
         });
 
-        mod.Log($"[anima] BeastOrbs registered ({BeastToOrb.Count} red beast -> orb mappings; Menagerie disabled).");
+        mod.Log($"[anima] BeastOrbs registered ({BeastToOrb.Count} red beast -> orb mappings; MenagerieDisabled + BestiaryCapture active).");
+    }
+
+    static async Task DropBeastOrbAsync(Player player, string orbId, (int X, int Y) at, int copies, IModContext mod)
+    {
+        try
+        {
+            var catalog = ItemsFor(player);
+            var orbType = catalog.ById(orbId);
+            if (orbType is null)
+            {
+                mod.Log($"[anima] Beast Orb BaseItemType missing in catalog: {orbId}");
+                return;
+            }
+
+            var orb = ItemCatalog.Create(orbType) with { StackSize = (ushort)Math.Clamp(copies, 1, orbType.MaxStack) };
+            await DropAtCell(player, orb, at);
+        }
+        catch (Exception ex)
+        {
+            mod.Log($"[anima] failed dropping Beast Orb {orbId}: {ex.Message}");
+        }
     }
 
     static void RegisterItemOverlays(string owner, IModContext mod)
@@ -238,21 +213,6 @@ public static class BeastOrbs
         }
 
         mod.Log($"[anima] Registered {registered} Beast Orb ItemCatalog overlays.");
-    }
-
-    public static async Task HandleBeastTabCommandAsync(Player conn, string[] args, AnimaSettings settings)
-    {
-        var player = PlayerOf(conn);
-        string key = player.Character;
-        string name = string.Join(" ", args).Trim();
-        if (name.Length == 0)
-        {
-            string current = GetPreferredTab(key, settings);
-            await player.Tell($"[Anima] Beast Orb stash tab: \"{current}\". Use /anima beast_tab <name> to change it.");
-            return;
-        }
-        SetPreferredTab(key, name);
-        await player.Tell($"[Anima] Beast Orb stash tab set to \"{name}\". Ctrl+Click Beast Orbs will route there when LECE client routing is active.");
     }
 
     public static async Task HandleBeastOrbsCommandAsync(Player conn, string[] args, IModContext mod)
@@ -290,87 +250,6 @@ public static class BeastOrbs
             return;
         }
         await GrantOrbsAsync(conn, matches, count, mod);
-    }
-
-    public static string GetPreferredTab(string characterName, AnimaSettings settings)
-    {
-        lock (TabLock)
-        {
-            if (PlayerTabs.TryGetValue(characterName, out var saved) && !string.IsNullOrWhiteSpace(saved))
-                return saved;
-        }
-        return string.IsNullOrWhiteSpace(settings.BeastOrbStashTab) ? "Beasts" : settings.BeastOrbStashTab;
-    }
-
-    static void SetPreferredTab(string characterName, string tabName)
-    {
-        lock (TabLock)
-        {
-            PlayerTabs[characterName] = tabName;
-            SavePlayerTabs(PlayerTabs);
-        }
-    }
-
-    static Dictionary<string, string> LoadPlayerTabs()
-    {
-        try
-        {
-            if (!File.Exists(TabConfigPath)) return new(StringComparer.OrdinalIgnoreCase);
-            var parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(TabConfigPath));
-            return parsed is null
-                ? new(StringComparer.OrdinalIgnoreCase)
-                : new(parsed, StringComparer.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return new(StringComparer.OrdinalIgnoreCase);
-        }
-    }
-
-    static void SavePlayerTabs(Dictionary<string, string> map)
-    {
-        try
-        {
-            string? dir = Path.GetDirectoryName(TabConfigPath);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(TabConfigPath, JsonSerializer.Serialize(map, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch
-        {
-            // Ignore persistence errors so command execution never crashes.
-        }
-    }
-
-    static void PruneCapturedBeasts(Player player)
-    {
-        try
-        {
-            var account = WorldOf(PlayerOf(player)).AccountData;
-            account.Change(BestiaryStorageKey, raw =>
-            {
-                if (string.IsNullOrWhiteSpace(raw)) return null;
-                var node = JsonNode.Parse(raw) as JsonObject;
-                if (node is null) return null;
-                if (node["Beasts"] is not JsonArray beasts || beasts.Count == 0) return null;
-                node["Beasts"] = new JsonArray();
-                return node.ToJsonString();
-            });
-        }
-        catch
-        {
-            // Interim prune must never break combat or area transitions.
-        }
-    }
-
-    static async Task EnsureEinharMissionFlags(Player player)
-    {
-        var missing = new List<int>(2);
-        if (!player.Character.LeagueQuestFlags.Contains(Quests.League.EinharCapturedRedBeast))
-            missing.Add(Quests.League.EinharCapturedRedBeast);
-        if (!player.Character.LeagueQuestFlags.Contains(Quests.League.EinharMissionComplete))
-            missing.Add(Quests.League.EinharMissionComplete);
-        if (missing.Count > 0)
-            await SetLeagueQuestFlags(player, missing);
     }
 
     static void HandleBeastOrbUse(CurrencyUseContext ctx, ItemCatalog catalog, string orbId, IModContext mod)
