@@ -17,6 +17,19 @@ public static class CampaignSkip
     public const int StartingLevel = 65;
     const string SkipAppliedKey = "animaleague:campaign_skipped:v1";
 
+    // Kingsmarch is disabled in Anima League (no Core/Content/Settlers module).
+    // Dismiss Johan's town intro without setting VillageKingsmarchUnlocked (LQF 608), which would spawn him in the hideout.
+    const int LqfJohanTownIntro = 685;
+    static readonly string[] JohanIntroQuestFlags = ["JohanIntroTownSeen", "Met-Johan"];
+    static readonly HashSet<string> JohanNpcIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Metadata/NPC/League/Kalguur/VillageMayor",
+        "Metadata/NPC/League/Kalguur/VillageMayorTown",
+        "Metadata/NPC/League/Kalguur/VillageMayorHideout",
+    };
+    const string KingsmarchDisabledMessage =
+        "Kingsmarch is disabled in Anima League. Use the Kalguur Recombinator in your hideout instead.";
+
     static readonly string[] CoreCampaignFlags =
     [
         // Act 5 & Act 10 Kitava completion (-60% resistance penalty, endgame unlock, Pantheon upgrades active)
@@ -89,7 +102,18 @@ public static class CampaignSkip
         GameEvents.PlayerEntered.Add(owner, async player =>
         {
             await EnsureHideoutStationUnlocksAsync(player);
+            await EnsureJohanIntroDismissedAsync(player);
             await EnsureCampaignSkippedAsync(player, mod);
+        });
+
+        // Intercept clicking Johan (Karui Shores, Kingsmarch, or Hideout) so his dialogue and
+        // "Invite to Hideout" option never open.
+        GameEvents.NpcTalk.Add(owner, async (player, _, npc) =>
+        {
+            if (!JohanNpcIds.Contains(npc.Npc.Id))
+                return false;
+            await PlayerOf(player).Tell(KingsmarchDisabledMessage);
+            return true;
         });
 
         // Ensure Horticrafting Station is present even in already-generated hideout instances
@@ -145,6 +169,17 @@ public static class CampaignSkip
             missing.Add(Recombinator.LqfRecombinatorUnlocked);
         if (missing.Count > 0)
             await WorldOf(player).SetLeagueQuestFlagsAsync(missing, on: true);
+    }
+
+    static async Task EnsureJohanIntroDismissedAsync(Player player)
+    {
+        var missingQfs = JohanIntroQuestFlags
+            .Where(f => !player.Character.HasQuestFlag(f))
+            .ToList();
+        if (missingQfs.Count > 0)
+            await WorldOf(player).SetQuestFlagsAsync(missingQfs, on: true);
+        if (!player.Character.HasLeagueQuestFlag(LqfJohanTownIntro))
+            await WorldOf(player).SetLeagueQuestFlagsAsync([LqfJohanTownIntro], on: true);
     }
 
     static bool HasHarvestStationInArea(Player player)
